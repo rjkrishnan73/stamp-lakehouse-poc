@@ -2,13 +2,16 @@ import base64
 import json
 import os
 import re
+import time
+import urllib.error
 import urllib.request
 from collections import Counter
 import cv2
 
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "").strip()
-GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
+MODEL_POOL = ["gemini-3.5-flash-lite", "gemini-flash-latest", "gemini-2.5-flash-lite"]
 GEMINI_HOST = "https://generativelanguage." + "googleapis.com"
+_CALL_COUNTER = 0
 
 PROMPT = (
     "You are an expert philatelist cataloging a cropped postage stamp image. "
@@ -29,6 +32,65 @@ def _encode_jpeg_b64(bgr_img, max_dim=768) -> str:
     ok, buf = cv2.imencode(".jpg", bgr_img, [int(cv2.IMWRITE_JPEG_QUALITY), 90])
     return base64.b64encode(buf.tobytes()).decode("ascii") if ok else ""
 
+def _call_gemini_with_retry(b64_img, api_key):
+    global _CALL_COUNTER
+    start_idx = _CALL_COUNTER % len(MODEL_POOL)
+    _CALL_COUNTER += 1
+
+    payload = {
+        "contents": [
+            {
+                "parts": [
+                    {"text": PROMPT},
+                    {"inline_data": {"mime_type": "image/jpeg", "data": b64_img}},
+                ]
+            }
+        ],
+        "generationConfig": {
+            "temperature": 0.0,
+            "responseMimeType": "application/json",
+            "responseSchema": {
+                "type": "OBJECT",
+                "properties": {
+                    "country": {"type": "STRING"},
+                    "title": {"type": "STRING"},
+                    "year": {"type": "INTEGER", "nullable": True},
+                    "value_inr": {"type": "NUMBER"},
+                    "item_type": {"type": "STRING", "nullable": True},
+                },
+                "required": ["country", "title", "year", "value_inr", "item_type"],
+            },
+        },
+    }
+    body_bytes = json.dumps(payload).encode("utf-8")
+
+    # Gentle 1.3s pacing + round-robin across 3 models (45 RPM combined) + automatic 429 retry
+    time.sleep(1.3)
+    for attempt in range(6):
+        model_id = MODEL_POOL[(start_idx + attempt) % len(MODEL_POOL)]
+        endpoint = f"{GEMINI_HOST}/v1beta/models/{model_id}:generateContent?key={api_key}"
+        req = urllib.request.Request(endpoint, data=body_bytes, headers={"Content-Type": "application/json"}, method="POST")
+        try:
+            with urllib.request.urlopen(req, timeout=30) as resp:
+                raw = json.loads(resp.read().decode("utf-8"))
+            text_out = raw["candidates"][0]["content"]["parts"][0]["text"]
+            return json.loads(text_out)
+        except urllib.error.HTTPError as e:
+            if e.code == 429:
+                wait_s = 12 if attempt >= 2 else 2
+                print(f"[Gemini 429 Rate Limit on {model_id}] Rotating/waiting {wait_s}s (attempt {attempt + 1}/6)...", flush=True)
+                time.sleep(wait_s)
+                continue
+            err_body = e.read().decode() if hasattr(e, "read") else ""
+            print(f"[Gemini Vision Error] HTTP {e.code} on {model_id}: {err_body}", flush=True)
+            if e.code == 404:
+                continue
+            break
+        except Exception as exc:
+            print(f"[Gemini Vision Error] {exc}", flush=True)
+            time.sleep(2)
+    return None
+
 def analyze_stamp_ocr(bgr_img, fallback_country="", fallback_value=0.0, scan_mode="stamp_page"):
     api_key = os.getenv("GEMINI_API_KEY", GEMINI_API_KEY).strip()
     det_country = fallback_country.strip() if fallback_country and fallback_country.strip() else "Unknown"
@@ -41,45 +103,8 @@ def analyze_stamp_ocr(bgr_img, fallback_country="", fallback_value=0.0, scan_mod
         print("[Gemini Warning] GEMINI_API_KEY is not set!", flush=True)
     else:
         b64_img = _encode_jpeg_b64(bgr_img, max_dim=1024 if scan_mode == "fdc_page" else 768)
-        model_id = os.getenv("GEMINI_MODEL", GEMINI_MODEL).replace("models/", "").strip()
-        endpoint = f"{GEMINI_HOST}/v1beta/models/{model_id}:generateContent?key={api_key}"
-        payload = {
-            "contents": [
-                {
-                    "parts": [
-                        {"text": PROMPT},
-                        {"inline_data": {"mime_type": "image/jpeg", "data": b64_img}},
-                    ]
-                }
-            ],
-            "generationConfig": {
-                "temperature": 0.0,
-                "responseMimeType": "application/json",
-                "responseSchema": {
-                    "type": "OBJECT",
-                    "properties": {
-                        "country": {"type": "STRING"},
-                        "title": {"type": "STRING"},
-                        "year": {"type": "INTEGER", "nullable": True},
-                        "value_inr": {"type": "NUMBER"},
-                        "item_type": {"type": "STRING", "nullable": True},
-                    },
-                    "required": ["country", "title", "year", "value_inr", "item_type"],
-                },
-            },
-        }
-        try:
-            req = urllib.request.Request(
-                endpoint,
-                data=json.dumps(payload).encode("utf-8"),
-                headers={"Content-Type": "application/json"},
-                method="POST",
-            )
-            with urllib.request.urlopen(req, timeout=30) as resp:
-                raw = json.loads(resp.read().decode("utf-8"))
-            text_out = raw["candidates"][0]["content"]["parts"][0]["text"]
-            parsed = json.loads(text_out)
-
+        parsed = _call_gemini_with_retry(b64_img, api_key)
+        if parsed:
             if det_country == "Unknown" and parsed.get("country"):
                 c_str = str(parsed["country"]).strip()
                 if c_str and c_str.lower() not in {"unknown", "none", "null"}:
@@ -105,9 +130,6 @@ def analyze_stamp_ocr(bgr_img, fallback_country="", fallback_value=0.0, scan_mod
             if not detected_item_type and parsed.get("item_type"):
                 if "first day" in str(parsed["item_type"]).lower() or "fdc" in str(parsed["item_type"]).lower():
                     detected_item_type = "First Day Cover (FDC)"
-        except Exception as exc:
-            err_body = exc.read().decode() if hasattr(exc, "read") else ""
-            print(f"[Gemini Vision Error] {exc} | {err_body}", flush=True)
 
     denom_str = f"₹{det_val:g}" if det_val > 0 else ""
     if not ocr_title:
