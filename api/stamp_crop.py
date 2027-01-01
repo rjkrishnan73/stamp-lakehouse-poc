@@ -49,57 +49,40 @@ def decode_mobile_image(raw_bytes):
             return cv2.imread(dst.name)
 
 def compute_visual_embedding(bgr_img) -> np.ndarray:
-    """Computes a normalized 512-dim CLIP visual embedding for duplicate & similarity search."""
     rgb = cv2.cvtColor(bgr_img, cv2.COLOR_BGR2RGB)
     pil_img = Image.fromarray(rgb)
     emb = _get_clip().encode(pil_img, normalize_embeddings=True)
     return np.asarray(emb, dtype=np.float32)
 
 def compute_phash(bgr_img) -> str:
-    """Projects the 512-dim CLIP embedding into a 64-bit SimHash hex for MariaDB BIT_COUNT compatibility."""
     emb = compute_visual_embedding(bgr_img)
-    # Reshape 512 dims -> 64 bands of 8 dims and compare each band mean against global median
     bands = emb.reshape(64, 8).mean(axis=1)
     med = float(np.median(bands))
     bits = (bands > med).tolist()
     return f"{int(''.join(['1' if b else '0' for b in bits]), 2):016x}"
 
-def _nms_boxes(boxes, iou_thresh=0.35):
+def _nms_and_containment_filter(boxes, iou_thresh=0.30):
+    """Suppresses overlapping boxes AND sub-part boxes nested inside a full stamp."""
     if not boxes:
         return []
     boxes = sorted(boxes, key=lambda b: b[2] * b[3], reverse=True)
     kept = []
     for b in boxes:
         x1, y1, w1, h1 = b
+        area1 = float(w1 * h1)
         suppress = False
         for k in kept:
             x2, y2, w2, h2 = k
             ix1, iy1 = max(x1, x2), max(y1, y2)
             ix2, iy2 = min(x1 + w1, x2 + w2), min(y1 + h1, y2 + h2)
             inter = max(0, ix2 - ix1) * max(0, iy2 - iy1)
-            smaller = min(w1 * h1, w2 * h2)
-            if smaller > 0 and (inter / smaller) > iou_thresh:
+            # Suppress if >30% of smaller box is inside a larger detected stamp (prevents half-stamp duplicates)
+            if area1 > 0 and (inter / area1) > iou_thresh:
                 suppress = True
                 break
         if not suppress:
             kept.append(b)
     return kept
-
-def _split_wide_pair(box, bgr_img):
-    x1, y1, bw, bh = box
-    if (bw / float(bh)) <= 1.52 or bw < 180:
-        return [box]
-    roi = cv2.cvtColor(bgr_img[y1:y1 + bh, x1:x1 + bw], cv2.COLOR_BGR2GRAY)
-    grad_x = np.abs(cv2.Sobel(roi, cv2.CV_32F, 1, 0, ksize=3))
-    col_energy = grad_x.mean(axis=0)
-    m = int(bw * 0.30)
-    mid = col_energy[m:bw - m]
-    if len(mid) == 0:
-        return [box]
-    split_x = int(np.argmin(mid)) + m
-    if col_energy[split_x] < col_energy.mean() * 0.45:
-        return [(x1, y1, split_x, bh), (x1 + split_x, y1, bw - split_x, bh)]
-    return [box]
 
 def detect_and_crop_items(bgr_img, scan_mode="stamp_page"):
     h_img, w_img = bgr_img.shape[:2]
@@ -112,14 +95,14 @@ def detect_and_crop_items(bgr_img, scan_mode="stamp_page"):
         device="cpu",
         retina_masks=False,
         imgsz=1024,
-        conf=0.35,
-        iou=0.70,
+        conf=0.25,
+        iou=0.75,
         verbose=False,
     )
 
     page_area = float(w_img * h_img)
-    min_area_ratio = 0.06 if scan_mode == "fdc_page" else 0.005
-    max_area_ratio = 0.48 if scan_mode == "fdc_page" else 0.11
+    min_area_ratio = 0.06 if scan_mode == "fdc_page" else 0.008
+    max_area_ratio = 0.48 if scan_mode == "fdc_page" else 0.14
 
     raw_boxes = []
     if results and results[0].boxes is not None:
@@ -128,17 +111,15 @@ def detect_and_crop_items(bgr_img, scan_mode="stamp_page"):
             bw, bh = x2 - x1, y2 - y1
             area = bw * bh
             aspect = bw / float(bh) if bh > 0 else 0
-            touches_edge = (x1 <= 4 or y1 <= 4 or x2 >= w_img - 4 or y2 >= h_img - 4)
+            touches_edge = (x1 <= 3 or y1 <= 3 or x2 >= w_img - 3 or y2 >= h_img - 3)
             if not touches_edge and (page_area * min_area_ratio <= area <= page_area * max_area_ratio):
-                if 0.42 <= aspect <= 2.60 and bw >= w_img * 0.05 and bh >= h_img * 0.05:
-                    for sb in _split_wide_pair((x1, y1, bw, bh), bgr_img):
-                        raw_boxes.append(sb)
+                if 0.42 <= aspect <= 2.45 and bw >= w_img * 0.06 and bh >= h_img * 0.06:
+                    raw_boxes.append((x1, y1, bw, bh))
 
-    clean_boxes = _nms_boxes(raw_boxes, iou_thresh=0.35)
+    clean_boxes = _nms_and_containment_filter(raw_boxes, iou_thresh=0.30)
     row_band = max(1, int(h_img * 0.09))
     clean_boxes.sort(key=lambda b: (b[1] // row_band, b[0]))
 
-    # Add 2.5% padding around each detected stamp so perforated edges are preserved cleanly
     crops = []
     for (bx, by, bw, bh) in clean_boxes:
         pad_x = int(bw * 0.03)

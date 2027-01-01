@@ -49,11 +49,12 @@ async function uploadPhoto() {
 async function saveRow(copyId) {
   const country = document.getElementById(`c_${copyId}`).value;
   const title = document.getElementById(`t_${copyId}`).value;
+  const yr = document.getElementById(`y_${copyId}`).value;
   const val = document.getElementById(`v_${copyId}`).value;
   await fetch(`/stamp-api/update/${copyId}`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ country_name: country, title: title, value_inr: val })
+    body: JSON.stringify({ country_name: country, title: title, issue_year: yr, value_inr: val })
   });
   loadStats();
   alert(`Saved Copy #${copyId}`);
@@ -74,12 +75,13 @@ async function loadAllStamps() {
     return;
   }
   document.getElementById('allStampsList').innerHTML = `<table>
-    <thead><tr><th>#</th><th>Photo</th><th>Country (OCR)</th><th>Title (OCR)</th><th>Album &amp; Page</th><th>Value (₹)</th><th>Actions</th></tr></thead>
+    <thead><tr><th>#</th><th>Photo</th><th>Country (OCR)</th><th>Title (OCR)</th><th>Year</th><th>Album &amp; Page</th><th>Value (₹)</th><th>Actions</th></tr></thead>
     <tbody>${rows.map(r => `<tr>
       <td>#${r.copy_id}</td>
       <td><img class="thumb" src="${r.image_path || ''}"></td>
-      <td><input id="c_${r.copy_id}" value="${r.country_name}" style="width:100px;"></td>
-      <td><input id="t_${r.copy_id}" value="${r.title}" style="width:240px;"></td>
+      <td><input id="c_${r.copy_id}" value="${r.country_name}" style="width:95px;"></td>
+      <td><input id="t_${r.copy_id}" value="${r.title}" style="width:320px;"></td>
+      <td><input type="number" id="y_${r.copy_id}" value="${r.issue_year || ''}" placeholder="Year" style="width:68px;"></td>
       <td>${r.album_name}<br>Pg ${r.page_number} (${r.row_slot})</td>
       <td><input type="number" id="v_${r.copy_id}" value="${r.value_inr}" style="width:75px;"></td>
       <td>

@@ -26,6 +26,12 @@ def update_copy(copy_id):
             "UPDATE stamp_issues si JOIN stamp_copies sc ON si.issue_id = sc.issue_id SET si.country_id = %s WHERE sc.copy_id = %s",
             (cid, copy_id),
         )
+    if "issue_year" in data:
+        yr_val = int(data["issue_year"]) if str(data["issue_year"]).strip() else None
+        cursor.execute(
+            "UPDATE stamp_issues si JOIN stamp_copies sc ON si.issue_id = sc.issue_id SET si.issue_year = %s WHERE sc.copy_id = %s",
+            (yr_val, copy_id),
+        )
     if "title" in data and data["title"].strip():
         cursor.execute(
             "UPDATE stamp_issues si JOIN stamp_copies sc ON si.issue_id = sc.issue_id SET si.title = %s WHERE sc.copy_id = %s",
@@ -91,7 +97,7 @@ def search_stamps():
     country_breakdown = cursor.fetchall()
     cursor.execute(
         """
-        SELECT DISTINCT sc.copy_id, c.country_name, si.title, si.item_type, sc.cancellation_status, a.album_name, sc.page_number, sc.row_slot,
+        SELECT DISTINCT sc.copy_id, c.country_name, si.title, si.issue_year, si.item_type, sc.cancellation_status, a.album_name, sc.page_number, sc.row_slot,
                (SELECT image_path FROM stamp_images WHERE copy_id = sc.copy_id LIMIT 1) AS image_path
         FROM stamp_copies sc JOIN stamp_issues si ON sc.issue_id = si.issue_id JOIN countries c ON si.country_id = c.country_id JOIN albums a ON sc.album_id = a.album_id
         LEFT JOIN issue_themes it ON si.issue_id = it.issue_id LEFT JOIN themes t ON it.theme_id = t.theme_id
@@ -125,7 +131,7 @@ def reverse_image_search():
     cursor = conn.cursor(dictionary=True)
     cursor.execute(
         """
-        SELECT sc.copy_id, c.country_name, si.title, si.item_type, sc.cancellation_status, a.album_name, sc.page_number, sc.row_slot, img.image_path,
+        SELECT sc.copy_id, c.country_name, si.title, si.issue_year, si.item_type, sc.cancellation_status, a.album_name, sc.page_number, sc.row_slot, img.image_path,
                BIT_COUNT(CONV(img.perceptual_hash, 16, 10) ^ CONV(%s, 16, 10)) AS visual_distance
         FROM stamp_images img JOIN stamp_copies sc ON img.copy_id = sc.copy_id JOIN stamp_issues si ON sc.issue_id = si.issue_id
         JOIN countries c ON si.country_id = c.country_id JOIN albums a ON sc.album_id = a.album_id
@@ -156,7 +162,7 @@ def list_all_stamps():
     conn = get_db()
     cursor = conn.cursor(dictionary=True)
     cursor.execute("""
-        SELECT sc.copy_id, c.country_name, si.title, si.item_type, sc.cancellation_status, a.album_name, sc.page_number, sc.row_slot,
+        SELECT sc.copy_id, c.country_name, si.title, si.issue_year, si.item_type, sc.cancellation_status, a.album_name, sc.page_number, sc.row_slot,
                COALESCE(sc.valuation_override_inr, si.base_value_inr) AS value_inr, img.image_path, img.perceptual_hash
         FROM stamp_copies sc JOIN stamp_issues si ON sc.issue_id = si.issue_id JOIN countries c ON si.country_id = c.country_id
         JOIN albums a ON sc.album_id = a.album_id LEFT JOIN stamp_images img ON sc.copy_id = img.copy_id ORDER BY sc.copy_id DESC
