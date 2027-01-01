@@ -13,38 +13,29 @@ MODEL_POOL = ["gemini-3.5-flash-lite", "gemini-flash-latest", "gemini-flash-lite
 GEMINI_HOST = "https://generativelanguage." + "googleapis.com"
 _CALL_COUNTER = 0
 
-SINGLE_PROMPT = (
-    "You are an expert philatelist cataloging a cropped postage stamp image. "
-    "Examine the image carefully (even if sideways or rotated 90/180/270 degrees) and return strict JSON with:\n"
+PAGE_DETECT_PROMPT = (
+    "You are an expert philatelist digitizing a full album page of postage stamps (or First Day Cover). "
+    "Detect EVERY individual postage stamp on this page (do NOT split a single wide/se-tenant stamp like 'Parliament Complex' into two halves, "
+    "and do NOT merge two separate stamps sitting side-by-side into one box). "
+    "For each stamp, return its exact outer perforated bounding box and metadata sorted top-to-bottom, left-to-right:\n"
+    "- box_2d: [ymin, xmin, ymax, xmax] normalized 0-1000 integers tightly framing all 4 perforated edges of the stamp.\n"
     "- country: Full English country name (e.g., 'India', 'United Kingdom', 'USA', 'Japan').\n"
     "- title: Exact English commemorative subject, person's full name, monument, or organization printed on the stamp in Title Case "
-    "(ignore Hindi/Malayalam/regional script, ignore 'INDIA' and 'POSTAGE'; if only an illustration with no English title, give a concise 2-4 word description).\n"
+    "(read sideways/rotated stamps accurately; ignore Hindi/Malayalam/regional script, ignore 'INDIA' and 'POSTAGE').\n"
     "- year: 4-digit issue year printed on the stamp as an integer (1900-2027), or null if not printed.\n"
-    "- value_inr: Face value in Rupees as a float (on Indian stamps: 500 paise = 5.0, 1000 = 10.0, 1500 = 15.0, 2000 = 20.0, 2500 = 25.0, 10000 = 100.0, 50 = 0.50; do NOT confuse '50 Years' or '200th Test' with face value; 0.0 if unreadable).\n"
+    "- value_inr: Face value in Rupees as a float (on Indian stamps: 500 paise = 5.0, 1000 = 10.0, 1500 = 15.0, 2000 = 20.0, 2500 = 25.0, 7500 = 75.0, 10000 = 100.0, 50 = 0.50; do NOT confuse '50 Years' or '200th Test' with face value; 0.0 if unreadable).\n"
     "- item_type: 'First Day Cover (FDC)' if this is a full envelope cover, otherwise null."
 )
 
-BATCH_PROMPT = (
-    "You are an expert philatelist cataloging a batch of cropped postage stamp images labeled Crop 1 through Crop N. "
-    "Examine every stamp carefully (even if sideways or rotated 90/180/270 degrees) and return a strict JSON array with one object per crop in order:\n"
-    "- index: The 1-based integer crop number (1..N).\n"
-    "- country: Full English country name (e.g., 'India', 'United Kingdom', 'USA', 'Japan').\n"
-    "- title: Exact English commemorative subject, person's full name, monument, or organization printed on the stamp in Title Case "
-    "(ignore Hindi/Malayalam/regional script, ignore 'INDIA' and 'POSTAGE'; if only an illustration with no English title, give a concise 2-4 word description).\n"
-    "- year: 4-digit issue year printed on the stamp as an integer (1900-2027), or null if not printed.\n"
-    "- value_inr: Face value in Rupees as a float (on Indian stamps: 500 paise = 5.0, 1000 = 10.0, 1500 = 15.0, 2000 = 20.0, 2500 = 25.0, 10000 = 100.0, 50 = 0.50; do NOT confuse '50 Years' or '200th Test' with face value; 0.0 if unreadable).\n"
-    "- item_type: 'First Day Cover (FDC)' if this is a full envelope cover, otherwise null."
-)
-
-def _encode_jpeg_b64(bgr_img, max_dim=512) -> str:
+def _encode_jpeg_b64(bgr_img, max_dim=1600) -> str:
     h, w = bgr_img.shape[:2]
     if max(h, w) > max_dim:
         scale = max_dim / float(max(h, w))
         bgr_img = cv2.resize(bgr_img, (int(w * scale), int(h * scale)), interpolation=cv2.INTER_AREA)
-    ok, buf = cv2.imencode(".jpg", bgr_img, [int(cv2.IMWRITE_JPEG_QUALITY), 85])
+    ok, buf = cv2.imencode(".jpg", bgr_img, [int(cv2.IMWRITE_JPEG_QUALITY), 88])
     return base64.b64encode(buf.tobytes()).decode("ascii") if ok else ""
 
-def _post_gemini_json(parts, response_schema, api_key, timeout_s=45):
+def _post_gemini_json(parts, response_schema, api_key, timeout_s=60):
     global _CALL_COUNTER
     start_idx = _CALL_COUNTER % len(MODEL_POOL)
     _CALL_COUNTER += 1
@@ -141,66 +132,75 @@ def _normalize_parsed_item(parsed, fallback_country="", fallback_value=0.0, scan
         "postmark_office": None,
     }
 
-def analyze_stamp_ocr(bgr_img, fallback_country="", fallback_value=0.0, scan_mode="stamp_page"):
+def detect_and_analyze_page_ai(bgr_img, fallback_country="", fallback_value=0.0, scan_mode="stamp_page"):
+    """100% Pure AI: Detects every stamp bounding box AND extracts metadata in ONE single Gemini Vision call."""
+    h_img, w_img = bgr_img.shape[:2]
     api_key = os.getenv("GEMINI_API_KEY", GEMINI_API_KEY).strip()
-    schema = {
-        "type": "OBJECT",
-        "properties": {
-            "country": {"type": "STRING"},
-            "title": {"type": "STRING"},
-            "year": {"type": "INTEGER", "nullable": True},
-            "value_inr": {"type": "NUMBER"},
-            "item_type": {"type": "STRING", "nullable": True},
-        },
-        "required": ["country", "title", "year", "value_inr", "item_type"],
-    }
-    parsed = None
-    if api_key:
-        b64 = _encode_jpeg_b64(bgr_img, max_dim=1024 if scan_mode == "fdc_page" else 640)
-        parts = [{"text": SINGLE_PROMPT}, {"inline_data": {"mime_type": "image/jpeg", "data": b64}}]
-        parsed = _post_gemini_json(parts, schema, api_key, timeout_s=30)
-    return _normalize_parsed_item(parsed, fallback_country, fallback_value, scan_mode)
-
-def analyze_stamp_batch(bgr_images, fallback_country="", fallback_value=0.0, scan_mode="stamp_page"):
-    """Processes ALL crops on an album page in ONE single Gemini API call (~4-6s total per page!)."""
-    if not bgr_images:
+    if not api_key:
         return []
-    if len(bgr_images) == 1:
-        return [analyze_stamp_ocr(bgr_images[0], fallback_country, fallback_value, scan_mode)]
 
-    api_key = os.getenv("GEMINI_API_KEY", GEMINI_API_KEY).strip()
-    batch_schema = {
+    schema = {
         "type": "ARRAY",
         "items": {
             "type": "OBJECT",
             "properties": {
-                "index": {"type": "INTEGER"},
+                "box_2d": {"type": "ARRAY", "items": {"type": "INTEGER"}},
                 "country": {"type": "STRING"},
                 "title": {"type": "STRING"},
                 "year": {"type": "INTEGER", "nullable": True},
                 "value_inr": {"type": "NUMBER"},
                 "item_type": {"type": "STRING", "nullable": True},
             },
-            "required": ["index", "country", "title", "year", "value_inr", "item_type"],
+            "required": ["box_2d", "country", "title", "year", "value_inr", "item_type"],
         },
     }
 
-    parsed_map = {}
-    if api_key:
-        parts = [{"text": BATCH_PROMPT}]
-        for idx, img in enumerate(bgr_images, 1):
-            parts.append({"text": f"Crop {idx}:"})
-            parts.append({"inline_data": {"mime_type": "image/jpeg", "data": _encode_jpeg_b64(img, max_dim=480)}})
-        res_list = _post_gemini_json(parts, batch_schema, api_key, timeout_s=60)
-        if isinstance(res_list, list):
-            for item in res_list:
-                if isinstance(item, dict) and "index" in item:
-                    parsed_map[int(item["index"])] = item
+    b64_page = _encode_jpeg_b64(bgr_img, max_dim=1600)
+    parts = [{"text": PAGE_DETECT_PROMPT}, {"inline_data": {"mime_type": "image/jpeg", "data": b64_page}}]
+    detections = _post_gemini_json(parts, schema, api_key, timeout_s=60)
+    if not isinstance(detections, list):
+        return []
 
-    results = []
-    for idx in range(1, len(bgr_images) + 1):
-        results.append(_normalize_parsed_item(parsed_map.get(idx), fallback_country, fallback_value, scan_mode))
-    return results
+    outputs = []
+    for det in detections:
+        box = det.get("box_2d")
+        if not isinstance(box, list) or len(box) != 4:
+            continue
+        ymin, xmin, ymax, xmax = [max(0, min(1000, int(v))) for v in box]
+        if ymax <= ymin or xmax <= xmin:
+            continue
+
+        x1 = int((xmin / 1000.0) * w_img)
+        y1 = int((ymin / 1000.0) * h_img)
+        x2 = int((xmax / 1000.0) * w_img)
+        y2 = int((ymax / 1000.0) * h_img)
+        pad_x = max(6, int((x2 - x1) * 0.015))
+        pad_y = max(6, int((y2 - y1) * 0.015))
+        px1 = max(0, x1 - pad_x)
+        py1 = max(0, y1 - pad_y)
+        px2 = min(w_img, x2 + pad_x)
+        py2 = min(h_img, y2 + pad_y)
+
+        if (px2 - px1) < 30 or (py2 - py1) < 30:
+            continue
+
+        crop_img = bgr_img[py1:py2, px1:px2]
+        coords_str = f"x:{px1},y:{py1},w:{px2-px1},h:{py2-py1}"
+        meta = _normalize_parsed_item(det, fallback_country, fallback_value, scan_mode)
+        outputs.append((crop_img, coords_str, meta))
+
+    row_band = max(1, int(h_img * 0.09))
+    outputs.sort(key=lambda item: (int(item[1].split(",")[1].split(":")[1]) // row_band, int(item[1].split(",")[0].split(":")[1])))
+    return outputs
+
+def analyze_stamp_ocr(bgr_img, fallback_country="", fallback_value=0.0, scan_mode="stamp_page"):
+    res = detect_and_analyze_page_ai(bgr_img, fallback_country, fallback_value, scan_mode)
+    if res:
+        return res[0][2]
+    return _normalize_parsed_item(None, fallback_country, fallback_value, scan_mode)
+
+def analyze_stamp_batch(bgr_images, fallback_country="", fallback_value=0.0, scan_mode="stamp_page"):
+    return [analyze_stamp_ocr(img, fallback_country, fallback_value, scan_mode) for img in bgr_images]
 
 def apply_page_context(page_records: list) -> list:
     known_countries = [r["country"] for r in page_records if r.get("country") and r["country"] != "Unknown"]
