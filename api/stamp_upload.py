@@ -9,6 +9,7 @@ from stamp_helpers import (
     compute_phash,
     analyze_stamp_ocr,
     analyze_stamp_batch,
+    detect_and_analyze_page_ai,
     apply_page_context,
     detect_and_crop_items,
     get_or_create_id,
@@ -47,14 +48,19 @@ def upload_page():
     s3.put_object(Bucket=BUCKET, Key=f"bronze/pages/{page_filename}", Body=p_buf.tobytes(), ContentType="image/jpeg")
     page_web_path = f"/stamp_media/pages/{page_filename}"
 
-    cropped_items = detect_and_crop_items(bgr_img, scan_mode=scan_mode)
     prepared = []
-    batch_ocr_results = analyze_stamp_batch(
-        [c_img for c_img, _ in cropped_items],
-        fallback_country,
-        fallback_val,
-        scan_mode=scan_mode,
-    )
+    ai_page_items = detect_and_analyze_page_ai(bgr_img, fallback_country, fallback_val, scan_mode=scan_mode)
+    if ai_page_items:
+        cropped_items = [(c_img, coords) for c_img, coords, _ in ai_page_items]
+        batch_ocr_results = [meta for _, _, meta in ai_page_items]
+    else:
+        cropped_items = detect_and_crop_items(bgr_img, scan_mode=scan_mode)
+        batch_ocr_results = analyze_stamp_batch(
+            [c_img for c_img, _ in cropped_items],
+            fallback_country,
+            fallback_val,
+            scan_mode=scan_mode,
+        )
 
     for idx, (crop_img, coords) in enumerate(cropped_items, start=1):
         ok_c, c_buf = cv2.imencode(".jpg", crop_img, [int(cv2.IMWRITE_JPEG_QUALITY), 92])
