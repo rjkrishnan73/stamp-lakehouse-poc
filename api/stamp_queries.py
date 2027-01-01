@@ -194,7 +194,7 @@ def get_stats():
     return jsonify({"valuation": valuation, "duplicate_groups": duplicates})
 
 
-@queries_bp.route("/rotate/<int:copy_id>", methods=["POST"])
+@query_bp.route("/rotate/<int:copy_id>", methods=["POST"])
 def rotate_stamp_image(copy_id):
     import cv2, hashlib, boto3
     from botocore.client import Config
