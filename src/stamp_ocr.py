@@ -206,10 +206,18 @@ def detect_and_analyze_page_ai(bgr_img, fallback_country="", fallback_value=0.0,
 
     # High-resolution (640px) re-read ONLY for set/joint-issue stamps so tiny vertical margin text (Indian vs African Rhinoceros, Istana) is read at 3x resolution
     title_counts = Counter(m["title"] for _, _, m in outputs)
-    set_indices = [
+    raw_set_indices = {
         idx for idx, (_, _, m) in enumerate(outputs)
         if len(outputs) > 1 and (" - " in m["title"] or "joint issue" in m["title"].lower() or title_counts[m["title"]] > 1)
-    ]
+    }
+    # Also include immediate neighbors of any joint-issue/set stamp so paired stamps share consistent '<Series> - <Subject>' format
+    expanded_indices = set(raw_set_indices)
+    for idx in raw_set_indices:
+        if idx - 1 >= 0:
+            expanded_indices.add(idx - 1)
+        if idx + 1 < len(outputs):
+            expanded_indices.add(idx + 1)
+    set_indices = sorted(expanded_indices)
     if set_indices:
         hi_schema = {
             "type": "ARRAY",
