@@ -1,323 +1,291 @@
 {
-  "total_stamps": 74,
-  "issues_found": 52,
+  "total_stamps": 90,
+  "issues_found": 39,
   "defects": [
     {
-      "copy_id": 74,
-      "page": "India Commemoratives Vol 1 Pg 1 (Item 29)",
-      "saved_title": "Litm Chokha",
-      "saved_year": null,
+      "copy_id": 88,
+      "page": "India Commemoratives Vol 1 Pg 5 (Item 14)",
+      "saved_title": "Agra Hp",
+      "saved_year": 2013,
       "saved_value": 5.0,
       "raw_ocr": [
+        "2013",
+        "INDIA",
+        "500",
+        "JTTI.LAGRAHPO"
+      ],
+      "defects": [
+        "FRAGMENTED_WORDS: Suspicious short/non-dict tokens ['Hp']"
+      ]
+    },
+    {
+      "copy_id": 83,
+      "page": "India Commemoratives Vol 1 Pg 5 (Item 9)",
+      "saved_title": "Hari Singh Nalwa",
+      "saved_year": 2013,
+      "saved_value": 0.0,
+      "raw_ocr": [
+        "HARI SINGH NALWA"
+      ],
+      "defects": [
+        "ZERO_VALUE: Value is \u20b90.00 (raw OCR: ['HARI SINGH NALWA'])"
+      ]
+    },
+    {
+      "copy_id": 80,
+      "page": "India Commemoratives Vol 1 Pg 5 (Item 2)",
+      "saved_title": "India Commemorative Stamp (\u20b95)",
+      "saved_year": 2012,
+      "saved_value": 5.0,
+      "raw_ocr": [
+        "HRGTINDIA",
         "500"
       ],
       "defects": [
-        "MISSING_YEAR: Year is NULL (raw OCR years: none horizontally)"
+        "FALLBACK_TITLE: Fell back to generic title despite raw OCR lines"
+      ]
+    },
+    {
+      "copy_id": 78,
+      "page": "India Commemoratives Vol 1 Pg 4 (Item 25)",
+      "saved_title": "Years Af Nagalar",
+      "saved_year": 2013,
+      "saved_value": 0.0,
+      "raw_ocr": [
+        "2013",
+        "50 Years af Nagaland"
+      ],
+      "defects": [
+        "FRAGMENTED_WORDS: Suspicious short/non-dict tokens ['Af']",
+        "TRUNCATED_TITLE: Raw OCR saw ['NAGALAND'] which was dropped from 'Years Af Nagalar'",
+        "ZERO_VALUE: Value is \u20b90.00 (raw OCR: ['2013', '50 Years af Nagaland'])"
+      ]
+    },
+    {
+      "copy_id": 74,
+      "page": "India Commemoratives Vol 1 Pg 4 (Item 17)",
+      "saved_title": "International Year Of Crystallography",
+      "saved_year": 2014,
+      "saved_value": 0.0,
+      "raw_ocr": [
+        "2000",
+        "HRCTINDIA",
+        "2014",
+        "INTERNATIONALYEAROFCRYSTALLOGRAPHY"
+      ],
+      "defects": [
+        "ZERO_VALUE: Value is \u20b90.00 (raw OCR: ['2000', 'HRCTINDIA', '2014', 'INTERNATIONALYEAROFCRYSTALLOGRAPHY'])"
       ]
     },
     {
       "copy_id": 73,
-      "page": "India Commemoratives Vol 1 Pg 1 (Item 26)",
-      "saved_title": "Chhole Bhature",
-      "saved_year": null,
-      "saved_value": 5.0,
+      "page": "India Commemoratives Vol 1 Pg 4 (Item 15)",
+      "saved_title": "Jagjit Singh",
+      "saved_year": 2013,
+      "saved_value": 0.0,
       "raw_ocr": [
-        "Chhole Bhature"
+        "Jagjit Singh"
       ],
       "defects": [
-        "MISSING_YEAR: Year is NULL (raw OCR years: none horizontally)"
-      ]
-    },
-    {
-      "copy_id": 70,
-      "page": "India Commemoratives Vol 1 Pg 1 (Item 23)",
-      "saved_title": "India Commemorative Stamp (\u20b95)",
-      "saved_year": 2017,
-      "saved_value": 5.0,
-      "raw_ocr": [],
-      "defects": [
-        "FALLBACK_TITLE: Fell back to generic title despite raw OCR lines"
-      ]
-    },
-    {
-      "copy_id": 66,
-      "page": "India Commemoratives Vol 1 Pg 1 (Item 19)",
-      "saved_title": "Vlalova",
-      "saved_year": null,
-      "saved_value": 2.0,
-      "raw_ocr": [],
-      "defects": [
-        "MISSING_YEAR: Year is NULL (raw OCR years: none horizontally)"
+        "ZERO_VALUE: Value is \u20b90.00 (raw OCR: ['Jagjit Singh'])"
       ]
     },
     {
       "copy_id": 65,
-      "page": "India Commemoratives Vol 1 Pg 1 (Item 18)",
-      "saved_title": "Tinupedi Laddoo",
-      "saved_year": null,
+      "page": "India Commemoratives Vol 1 Pg 4 (Item 7)",
+      "saved_title": "Para Spec Lal Forces",
+      "saved_year": 2013,
       "saved_value": 5.0,
       "raw_ocr": [
-        "500"
+        "500",
+        "HIRGTINDIA",
+        "3 PARA(SPECIAL FORCES)",
+        "2013"
       ],
       "defects": [
-        "MISSING_YEAR: Year is NULL (raw OCR years: none horizontally)"
-      ]
-    },
-    {
-      "copy_id": 63,
-      "page": "India Commemoratives Vol 1 Pg 1 (Item 16)",
-      "saved_title": "Dal Bati",
-      "saved_year": 2017,
-      "saved_value": 5.0,
-      "raw_ocr": [
-        "500"
-      ],
-      "defects": [
-        "FRAGMENTED_WORDS: Suspicious short/non-dict tokens ['Dal']"
+        "FRAGMENTED_WORDS: Suspicious short/non-dict tokens ['Lal']",
+        "TRUNCATED_TITLE: Raw OCR saw ['SPECIAL'] which was dropped from 'Para Spec Lal Forces'"
       ]
     },
     {
       "copy_id": 62,
-      "page": "India Commemoratives Vol 1 Pg 1 (Item 15)",
-      "saved_title": "Motichur Lao",
-      "saved_year": null,
+      "page": "India Commemoratives Vol 1 Pg 4 (Item 3)",
+      "saved_title": "India Commemorative Stamp (\u20b95)",
+      "saved_year": 2012,
       "saved_value": 5.0,
       "raw_ocr": [
-        "MoichurLaddbo"
+        "500",
+        "INDIA",
+        "2013"
       ],
       "defects": [
-        "MISSING_YEAR: Year is NULL (raw OCR years: none horizontally)"
-      ]
-    },
-    {
-      "copy_id": 61,
-      "page": "India Commemoratives Vol 1 Pg 1 (Item 14)",
-      "saved_title": "India Commemorative Stamp (\u20b95)",
-      "saved_year": 2017,
-      "saved_value": 5.0,
-      "raw_ocr": [],
-      "defects": [
-        "FALLBACK_TITLE: Fell back to generic title despite raw OCR lines"
-      ]
-    },
-    {
-      "copy_id": 60,
-      "page": "India Commemoratives Vol 1 Pg 1 (Item 13)",
-      "saved_title": "Arson Kear",
-      "saved_year": null,
-      "saved_value": 5.0,
-      "raw_ocr": [],
-      "defects": [
-        "MISSING_YEAR: Year is NULL (raw OCR years: none horizontally)"
+        "FALLBACK_TITLE: Fell back to generic title despite raw OCR lines",
+        "STALE_YEAR: Saved 2012, but newer year 2013 exists in OCR"
       ]
     },
     {
       "copy_id": 59,
-      "page": "India Commemoratives Vol 1 Pg 1 (Item 12)",
-      "saved_title": "Chhapvan Bnog",
-      "saved_year": null,
-      "saved_value": 5.0,
+      "page": "India Commemoratives Vol 1 Pg 3 (Item 24)",
+      "saved_title": "India Commemorative Stamp",
+      "saved_year": 2012,
+      "saved_value": 0.0,
       "raw_ocr": [],
       "defects": [
-        "MISSING_YEAR: Year is NULL (raw OCR years: none horizontally)"
-      ]
-    },
-    {
-      "copy_id": 58,
-      "page": "India Commemoratives Vol 1 Pg 1 (Item 11)",
-      "saved_title": "India Commemorative Stamp (\u20b95)",
-      "saved_year": 2017,
-      "saved_value": 5.0,
-      "raw_ocr": [],
-      "defects": [
-        "FALLBACK_TITLE: Fell back to generic title despite raw OCR lines"
-      ]
-    },
-    {
-      "copy_id": 57,
-      "page": "India Commemoratives Vol 1 Pg 1 (Item 10)",
-      "saved_title": "Sandesh",
-      "saved_year": null,
-      "saved_value": 5.0,
-      "raw_ocr": [
-        "Sandesh"
-      ],
-      "defects": [
-        "MISSING_YEAR: Year is NULL (raw OCR years: none horizontally)"
+        "FALLBACK_TITLE: Fell back to generic title despite raw OCR lines",
+        "ZERO_VALUE: Value is \u20b90.00 (raw OCR: [])"
       ]
     },
     {
       "copy_id": 56,
-      "page": "India Commemoratives Vol 1 Pg 1 (Item 9)",
-      "saved_title": "India Commemorative Stamp (\u20b95)",
-      "saved_year": 2017,
-      "saved_value": 5.0,
-      "raw_ocr": [],
+      "page": "India Commemoratives Vol 1 Pg 3 (Item 20)",
+      "saved_title": "Gurajada Venkata Apparao",
+      "saved_year": 2013,
+      "saved_value": 0.0,
+      "raw_ocr": [
+        "GURAJADAVENKATA APPARAO",
+        "2013"
+      ],
       "defects": [
-        "FALLBACK_TITLE: Fell back to generic title despite raw OCR lines"
+        "ZERO_VALUE: Value is \u20b90.00 (raw OCR: ['GURAJADAVENKATA APPARAO', '2013'])"
       ]
     },
     {
       "copy_id": 55,
-      "page": "India Commemoratives Vol 1 Pg 1 (Item 8)",
-      "saved_title": "India Commemorative Stamp (\u20b95)",
-      "saved_year": 2017,
-      "saved_value": 5.0,
+      "page": "India Commemoratives Vol 1 Pg 3 (Item 19)",
+      "saved_title": "India Commemorative Stamp",
+      "saved_year": 2012,
+      "saved_value": 0.0,
       "raw_ocr": [],
       "defects": [
-        "FALLBACK_TITLE: Fell back to generic title despite raw OCR lines"
+        "FALLBACK_TITLE: Fell back to generic title despite raw OCR lines",
+        "ZERO_VALUE: Value is \u20b90.00 (raw OCR: [])"
       ]
     },
     {
       "copy_id": 54,
-      "page": "India Commemoratives Vol 1 Pg 1 (Item 7)",
-      "saved_title": "India Commemorative Stamp",
-      "saved_year": null,
+      "page": "India Commemoratives Vol 1 Pg 3 (Item 18)",
+      "saved_title": "Agar",
+      "saved_year": 2013,
       "saved_value": 0.0,
-      "raw_ocr": [],
+      "raw_ocr": [
+        "00",
+        "2013",
+        "ACHARYA GYANSAGAR"
+      ],
       "defects": [
-        "FALLBACK_TITLE: Fell back to generic title despite raw OCR lines",
-        "MISSING_YEAR: Year is NULL (raw OCR years: none horizontally)",
-        "ZERO_VALUE: Value is \u20b90.00 (raw OCR: [])"
+        "ZERO_VALUE: Value is \u20b90.00 (raw OCR: ['00', '2013', 'ACHARYA GYANSAGAR'])"
       ]
     },
     {
       "copy_id": 53,
-      "page": "India Commemoratives Vol 1 Pg 1 (Item 6)",
-      "saved_title": "Avatunin",
-      "saved_year": null,
-      "saved_value": 5.0,
+      "page": "India Commemoratives Vol 1 Pg 3 (Item 17)",
+      "saved_title": "Officers Training Academy Chennai",
+      "saved_year": 2013,
+      "saved_value": 0.0,
       "raw_ocr": [
-        "500"
+        "2013",
+        "HRAINDIA",
+        "OFFICERSRAININGACADEMYCHENN"
       ],
       "defects": [
-        "MISSING_YEAR: Year is NULL (raw OCR years: none horizontally)"
-      ]
-    },
-    {
-      "copy_id": 52,
-      "page": "India Commemoratives Vol 1 Pg 1 (Item 5)",
-      "saved_title": "India Commemorative Stamp (\u20b95)",
-      "saved_year": 2017,
-      "saved_value": 5.0,
-      "raw_ocr": [
-        "500",
-        "50",
-        "INDA"
-      ],
-      "defects": [
-        "FALLBACK_TITLE: Fell back to generic title despite raw OCR lines"
+        "ZERO_VALUE: Value is \u20b90.00 (raw OCR: ['2013', 'HRAINDIA', 'OFFICERSRAININGACADEMYCHENN'])"
       ]
     },
     {
       "copy_id": 51,
-      "page": "India Commemoratives Vol 1 Pg 1 (Item 4)",
-      "saved_title": "India Commemorative Stamp",
-      "saved_year": null,
+      "page": "India Commemoratives Vol 1 Pg 3 (Item 15)",
+      "saved_title": "Joomdev",
+      "saved_year": 2015,
       "saved_value": 0.0,
-      "raw_ocr": [],
+      "raw_ocr": [
+        "JOOMDEY",
+        "2013"
+      ],
       "defects": [
-        "FALLBACK_TITLE: Fell back to generic title despite raw OCR lines",
-        "MISSING_YEAR: Year is NULL (raw OCR years: none horizontally)",
-        "ZERO_VALUE: Value is \u20b90.00 (raw OCR: [])"
+        "ZERO_VALUE: Value is \u20b90.00 (raw OCR: ['JOOMDEY', '2013'])"
       ]
     },
     {
       "copy_id": 50,
-      "page": "India Commemoratives Vol 1 Pg 1 (Item 3)",
-      "saved_title": "India Commemorative Stamp (\u20b90.5)",
-      "saved_year": null,
-      "saved_value": 0.5,
-      "raw_ocr": [],
-      "defects": [
-        "FALLBACK_TITLE: Fell back to generic title despite raw OCR lines",
-        "MISSING_YEAR: Year is NULL (raw OCR years: none horizontally)"
-      ]
-    },
-    {
-      "copy_id": 49,
-      "page": "India Commemoratives Vol 1 Pg 1 (Item 2)",
+      "page": "India Commemoratives Vol 1 Pg 3 (Item 14)",
       "saved_title": "India Commemorative Stamp",
-      "saved_year": null,
+      "saved_year": 2012,
       "saved_value": 0.0,
       "raw_ocr": [],
       "defects": [
         "FALLBACK_TITLE: Fell back to generic title despite raw OCR lines",
-        "MISSING_YEAR: Year is NULL (raw OCR years: none horizontally)",
         "ZERO_VALUE: Value is \u20b90.00 (raw OCR: [])"
       ]
     },
     {
-      "copy_id": 48,
-      "page": "India Commemoratives Vol 1 Pg 1 (Item 1)",
-      "saved_title": "Ours Sacs",
-      "saved_year": null,
-      "saved_value": 0.0,
+      "copy_id": 47,
+      "page": "India Commemoratives Vol 1 Pg 3 (Item 10)",
+      "saved_title": "Tend Ulkar Ou Test Match",
+      "saved_year": 2000,
+      "saved_value": 0.2,
       "raw_ocr": [
-        "VICINILO"
+        "200",
+        "000",
+        "Sachin Tendulkar:20duTestMatch"
       ],
       "defects": [
-        "MISSING_YEAR: Year is NULL (raw OCR years: none horizontally)",
-        "ZERO_VALUE: Value is \u20b90.00 (raw OCR: ['VICINILO'])"
+        "FRAGMENTED_WORDS: Suspicious short/non-dict tokens ['Ou']"
       ]
     },
     {
-      "copy_id": 44,
-      "page": "India Commemoratives Vol 1 Pg 1 (Item 20)",
-      "saved_title": "Anna Ya",
-      "saved_year": 2017,
+      "copy_id": 46,
+      "page": "India Commemoratives Vol 1 Pg 3 (Item 9)",
+      "saved_title": "India Commemorative Stamp",
+      "saved_year": 2012,
+      "saved_value": 0.0,
+      "raw_ocr": [
+        "LCOUNCLOFOHURCHESNN",
+        "2014"
+      ],
+      "defects": [
+        "FALLBACK_TITLE: Fell back to generic title despite raw OCR lines",
+        "STALE_YEAR: Saved 2012, but newer year 2014 exists in OCR",
+        "ZERO_VALUE: Value is \u20b90.00 (raw OCR: ['LCOUNCLOFOHURCHESNN', '2014'])"
+      ]
+    },
+    {
+      "copy_id": 39,
+      "page": "India Commemoratives Vol 1 Pg 3 (Item 1)",
+      "saved_title": "Shrine Basil Ig Avail Ankanni",
+      "saved_year": 2013,
       "saved_value": 5.0,
       "raw_ocr": [
-        "Delle",
-        "INDIA",
-        "2017",
-        "3T ADIKAVINANNAYA",
-        "500"
+        "500",
+        "HTECINDIA",
+        "SHRINEBASILICAVALANKANNI"
       ],
       "defects": [
-        "FRAGMENTED_WORDS: Suspicious short/non-dict tokens ['Ya']"
-      ]
-    },
-    {
-      "copy_id": 43,
-      "page": "India Commemoratives Vol 1 Pg 1 (Item 19)",
-      "saved_title": "India Commemorative Stamp",
-      "saved_year": null,
-      "saved_value": 0.0,
-      "raw_ocr": [],
-      "defects": [
-        "FALLBACK_TITLE: Fell back to generic title despite raw OCR lines",
-        "MISSING_YEAR: Year is NULL (raw OCR years: none horizontally)",
-        "ZERO_VALUE: Value is \u20b90.00 (raw OCR: [])"
-      ]
-    },
-    {
-      "copy_id": 38,
-      "page": "India Commemoratives Vol 1 Pg 1 (Item 12)",
-      "saved_title": "Bhisham Sahni",
-      "saved_year": null,
-      "saved_value": 10.0,
-      "raw_ocr": [
-        "1000",
-        "INDIA",
-        "Bhisham Sahni",
-        "2017"
-      ],
-      "defects": [
-        "MISSING_YEAR: Year is NULL (raw OCR years: [2017])"
+        "FRAGMENTED_WORDS: Suspicious short/non-dict tokens ['Ig']"
       ]
     },
     {
       "copy_id": 31,
-      "page": "India Commemoratives Vol 1 Pg 1 (Item 11)",
-      "saved_title": "India Commemorative Stamp (\u20b925)",
-      "saved_year": 2017,
-      "saved_value": 25.0,
+      "page": "India Commemoratives Vol 1 Pg 2 (Item 15)",
+      "saved_title": "Years Of Customs Act 1962",
+      "saved_year": 2012,
+      "saved_value": 0.0,
       "raw_ocr": [
-        "2500",
-        "INDIA",
-        "CCCTSAR",
-        "2015"
+        "50YEARSOFCUSTOMSACT.1982",
+        "500"
+      ],
+      "defects": [
+        "ZERO_VALUE: Value is \u20b90.00 (raw OCR: ['50YEARSOFCUSTOMSACT.1982', '500'])"
+      ]
+    },
+    {
+      "copy_id": 25,
+      "page": "India Commemoratives Vol 1 Pg 2 (Item 9)",
+      "saved_title": "India Commemorative Stamp (\u20b95)",
+      "saved_year": 2012,
+      "saved_value": 5.0,
+      "raw_ocr": [
+        "500",
+        "TNDIA"
       ],
       "defects": [
         "FALLBACK_TITLE: Fell back to generic title despite raw OCR lines"
@@ -325,688 +293,972 @@
     },
     {
       "copy_id": 24,
-      "page": "India Commemoratives Vol 1 Pg 1 (Item 2)",
-      "saved_title": "Coffee",
-      "saved_year": 2017,
-      "saved_value": 0.0,
+      "page": "India Commemoratives Vol 1 Pg 2 (Item 8)",
+      "saved_title": "India Commemorative Stamp (\u20b95)",
+      "saved_year": 2012,
+      "saved_value": 5.0,
       "raw_ocr": [
-        "10000",
-        "VIONI",
-        "COFFEE"
+        "500",
+        "INOIA",
+        "2012"
       ],
       "defects": [
-        "ZERO_VALUE: Value is \u20b90.00 (raw OCR: ['10000', 'VIONI', 'COFFEE'])"
+        "FALLBACK_TITLE: Fell back to generic title despite raw OCR lines"
       ]
     },
     {
-      "copy_id": 22,
-      "page": "India Commemoratives Vol 1 Pg 1 (Item 13)",
-      "saved_title": "India Commemorative Stamp",
-      "saved_year": null,
-      "saved_value": 0.0,
-      "raw_ocr": [],
-      "defects": [
-        "FALLBACK_TITLE: Fell back to generic title despite raw OCR lines",
-        "MISSING_YEAR: Year is NULL (raw OCR years: none horizontally)",
-        "ZERO_VALUE: Value is \u20b90.00 (raw OCR: [])"
-      ]
-    },
-    {
-      "copy_id": 21,
-      "page": "India Commemoratives Vol 1 Pg 1 (Item 12)",
-      "saved_title": "India Commemorative Stamp",
-      "saved_year": null,
-      "saved_value": 0.0,
+      "copy_id": 23,
+      "page": "India Commemoratives Vol 1 Pg 2 (Item 7)",
+      "saved_title": "India Commemorative Stamp (\u20b95)",
+      "saved_year": 2012,
+      "saved_value": 5.0,
       "raw_ocr": [
-        "INDIA"
+        "500",
+        "INDIA",
+        "2012"
       ],
       "defects": [
-        "FALLBACK_TITLE: Fell back to generic title despite raw OCR lines",
-        "MISSING_YEAR: Year is NULL (raw OCR years: none horizontally)",
-        "ZERO_VALUE: Value is \u20b90.00 (raw OCR: ['INDIA'])"
+        "FALLBACK_TITLE: Fell back to generic title despite raw OCR lines"
       ]
     },
     {
       "copy_id": 20,
-      "page": "India Commemoratives Vol 1 Pg 1 (Item 11)",
-      "saved_title": "India Commemorative Stamp (\u20b915)",
-      "saved_year": 2017,
-      "saved_value": 15.0,
+      "page": "India Commemoratives Vol 1 Pg 2 (Item 4)",
+      "saved_title": "India Commemorative Stamp (\u20b92)",
+      "saved_year": 2012,
+      "saved_value": 2.0,
       "raw_ocr": [
-        "1500"
+        "Dalle",
+        "INDIA",
+        "2000",
+        "6-20",
+        "2013"
       ],
       "defects": [
-        "FALLBACK_TITLE: Fell back to generic title despite raw OCR lines"
+        "FALLBACK_TITLE: Fell back to generic title despite raw OCR lines",
+        "STALE_YEAR: Saved 2012, but newer year 2013 exists in OCR"
       ]
     },
     {
-      "copy_id": 19,
-      "page": "India Commemoratives Vol 1 Pg 1 (Item 10)",
-      "saved_title": "India Commemorative Stamp (\u20b95)",
-      "saved_year": 2017,
-      "saved_value": 5.0,
+      "copy_id": 18,
+      "page": "India Commemoratives Vol 1 Pg 2 (Item 1)",
+      "saved_title": "India Commemorative Stamp",
+      "saved_year": 2012,
+      "saved_value": 0.0,
       "raw_ocr": [
+        "2012",
         "INDIA",
-        "500",
-        "2017"
+        "2000"
       ],
       "defects": [
-        "FALLBACK_TITLE: Fell back to generic title despite raw OCR lines"
+        "FALLBACK_TITLE: Fell back to generic title despite raw OCR lines",
+        "ZERO_VALUE: Value is \u20b90.00 (raw OCR: ['2012', 'INDIA', '2000'])"
       ]
     },
     {
       "copy_id": 17,
-      "page": "India Commemoratives Vol 1 Pg 1 (Item 8)",
-      "saved_title": "Champ Aransaty Agra Ha Centenary",
-      "saved_year": 2017,
-      "saved_value": 10.0,
-      "raw_ocr": [
-        "HRAINDIA1000",
-        "CHAMPARANSATYAGRAHACENTENARY",
-        "2017"
-      ],
-      "defects": [
-        "FRAGMENTED_WORDS: Suspicious short/non-dict tokens ['Ha']"
-      ]
-    },
-    {
-      "copy_id": 14,
-      "page": "India Commemoratives Vol 1 Pg 1 (Item 1)",
-      "saved_title": "Wood Pigeon",
-      "saved_year": 2017,
+      "page": "India Commemoratives Vol 1 Pg 1 (Item 21)",
+      "saved_title": "Ploy Ees Insurance Corporation",
+      "saved_year": 2012,
       "saved_value": 5.0,
       "raw_ocr": [
-        "Vulnerable Birds",
+        "HIRECTINDIA",
+        ".F.E.S.I.C",
         "500",
-        "pelle",
-        "India",
-        "Nilgiri Wood Pigeon"
+        "2012",
+        "EMPLOYEES'STATEINSURANCECORPORATION"
       ],
       "defects": [
-        "TRUNCATED_TITLE: Raw OCR saw ['BIRDS', 'VULNERABLE'] which was dropped from 'Wood Pigeon'"
+        "FRAGMENTED_WORDS: Suspicious short/non-dict tokens ['Ees']",
+        "TRUNCATED_TITLE: Raw OCR saw ['EMPLOYEES'] which was dropped from 'Ploy Ees Insurance Corporation'"
       ]
     },
     {
       "copy_id": 12,
-      "page": "India Commemoratives Vol 1 Pg 1 (Item 15)",
-      "saved_title": "Double Decker Bus",
-      "saved_year": null,
-      "saved_value": 15.0,
-      "raw_ocr": [
-        "1500",
-        "INDIA",
-        "S DOUBLEDECKER BUS"
-      ],
-      "defects": [
-        "MISSING_YEAR: Year is NULL (raw OCR years: none horizontally)"
-      ]
-    },
-    {
-      "copy_id": 11,
-      "page": "India Commemoratives Vol 1 Pg 1 (Item 13)",
-      "saved_title": "Nepal Commemorative Stamp (\u20b95)",
-      "saved_year": 2017,
+      "page": "India Commemoratives Vol 1 Pg 1 (Item 14)",
+      "saved_title": "Israel Joint Issue",
+      "saved_year": 2012,
       "saved_value": 5.0,
       "raw_ocr": [
+        "HIRCTINDIA",
+        "Indio Israel-Joint Issue",
         "500",
-        "INDIA",
-        "2017",
-        "TRAM"
+        "2012",
+        "pih-phcor",
+        "FESTIVALOFUCHTS-DEEPAVALI"
       ],
       "defects": [
-        "FALLBACK_TITLE: Fell back to generic title despite raw OCR lines"
-      ]
-    },
-    {
-      "copy_id": 10,
-      "page": "India Commemoratives Vol 1 Pg 1 (Item 12)",
-      "saved_title": "India Commemorative Stamp (\u20b925)",
-      "saved_year": 2017,
-      "saved_value": 25.0,
-      "raw_ocr": [
-        "2500",
-        "INDIA",
-        "2017",
-        "FORD1938"
-      ],
-      "defects": [
-        "FALLBACK_TITLE: Fell back to generic title despite raw OCR lines"
-      ]
-    },
-    {
-      "copy_id": 4,
-      "page": "India Commemoratives Vol 1 Pg 1 (Item 4)",
-      "saved_title": "Austin",
-      "saved_year": null,
-      "saved_value": 10.0,
-      "raw_ocr": [
-        "1000",
-        "VINI",
-        "3RcTAUSTIN1926"
-      ],
-      "defects": [
-        "MISSING_YEAR: Year is NULL (raw OCR years: none horizontally)"
+        "TRUNCATED_TITLE: Raw OCR saw ['DEEPAVALI', 'INDIO'] which was dropped from 'Israel Joint Issue'"
       ]
     },
     {
       "copy_id": 2,
       "page": "India Commemoratives Vol 1 Pg 1 (Item 2)",
-      "saved_title": "Bout Chap Alan",
-      "saved_year": null,
-      "saved_value": 15.0,
+      "saved_title": "Mahabalipuram Ma Hall Apu Ram Light",
+      "saved_year": 2012,
+      "saved_value": 5.0,
       "raw_ocr": [
-        "1500",
-        "VICINI",
-        "UT BOUTCHAPALANQUIN"
+        "2012"
       ],
       "defects": [
-        "MISSING_YEAR: Year is NULL (raw OCR years: none horizontally)"
-      ]
-    },
-    {
-      "copy_id": 1,
-      "page": "India Commemoratives Vol 1 Pg 1 (Item 1)",
-      "saved_title": "India Commemorative Stamp (\u20b925)",
-      "saved_year": 2017,
-      "saved_value": 25.0,
-      "raw_ocr": [
-        "2500",
-        "INDIA",
-        "R BUS"
-      ],
-      "defects": [
-        "FALLBACK_TITLE: Fell back to generic title despite raw OCR lines"
+        "FRAGMENTED_WORDS: Suspicious short/non-dict tokens ['Ma', 'Apu']"
       ]
     }
   ],
   "verified_items": [
     {
-      "copy_id": 72,
-      "page": "India Commemoratives Vol 1 Pg 1 (Item 25)",
-      "saved_title": "Gujhiya",
-      "saved_year": 2017,
+      "copy_id": 90,
+      "page": "India Commemoratives Vol 1 Pg 5 (Item 17)",
+      "saved_title": "Kiangladakh",
+      "saved_year": 2013,
       "saved_value": 5.0,
       "raw_ocr": [
-        "Gujhiya"
+        "500",
+        "2013",
+        "INDIA",
+        "TTE KIANGLADAKH"
+      ],
+      "defects": []
+    },
+    {
+      "copy_id": 89,
+      "page": "India Commemoratives Vol 1 Pg 5 (Item 16)",
+      "saved_title": "Mumbai Gpo",
+      "saved_year": 2013,
+      "saved_value": 5.0,
+      "raw_ocr": [
+        "2013",
+        "INDIA",
+        "500",
+        "LMUMBAIGPO"
+      ],
+      "defects": []
+    },
+    {
+      "copy_id": 87,
+      "page": "India Commemoratives Vol 1 Pg 5 (Item 13)",
+      "saved_title": "Hiram Sahni",
+      "saved_year": 2013,
+      "saved_value": 5.0,
+      "raw_ocr": [
+        "500",
+        "RUCHIRAMSAHNI"
+      ],
+      "defects": []
+    },
+    {
+      "copy_id": 86,
+      "page": "India Commemoratives Vol 1 Pg 5 (Item 12)",
+      "saved_title": "Intelligence Bureau",
+      "saved_year": 2013,
+      "saved_value": 5.0,
+      "raw_ocr": [
+        "INTELLIGENCEBUREAU",
+        "500",
+        "2013"
+      ],
+      "defects": []
+    },
+    {
+      "copy_id": 85,
+      "page": "India Commemoratives Vol 1 Pg 5 (Item 11)",
+      "saved_title": "Children",
+      "saved_year": 2013,
+      "saved_value": 5.0,
+      "raw_ocr": [
+        "O H CHILDREN'S DAY",
+        "2911",
+        "HRGINDIA"
+      ],
+      "defects": []
+    },
+    {
+      "copy_id": 84,
+      "page": "India Commemoratives Vol 1 Pg 5 (Item 10)",
+      "saved_title": "Aditla Yixram",
+      "saved_year": 2013,
+      "saved_value": 5.0,
+      "raw_ocr": [
+        "500",
+        "ADITYAYIKRAMBIRLA",
+        "943-01:10.1095",
+        "2013",
+        "HIRCTINDIA"
+      ],
+      "defects": []
+    },
+    {
+      "copy_id": 82,
+      "page": "India Commemoratives Vol 1 Pg 5 (Item 8)",
+      "saved_title": "Hadar Movement Centenary",
+      "saved_year": 2013,
+      "saved_value": 5.0,
+      "raw_ocr": [
+        "500",
+        "GHADARMOVEMENTCENTENARY",
+        "2013"
+      ],
+      "defects": []
+    },
+    {
+      "copy_id": 81,
+      "page": "India Commemoratives Vol 1 Pg 5 (Item 5)",
+      "saved_title": "Railway Wark Shop Para",
+      "saved_year": 2013,
+      "saved_value": 5.0,
+      "raw_ocr": [
+        "INDIA",
+        "2013",
+        "500",
+        "RailwayWorkshop,Kanchrapara"
+      ],
+      "defects": []
+    },
+    {
+      "copy_id": 79,
+      "page": "India Commemoratives Vol 1 Pg 5 (Item 1)",
+      "saved_title": "Uttar Pradesh Legislature",
+      "saved_year": 2013,
+      "saved_value": 5.0,
+      "raw_ocr": [
+        "HIRAINDIA",
+        "500",
+        "125s",
+        "IREUTTARPRADESHLEGISLATURE"
+      ],
+      "defects": []
+    },
+    {
+      "copy_id": 77,
+      "page": "India Commemoratives Vol 1 Pg 4 (Item 21)",
+      "saved_title": "Delhi Gymkhana Club",
+      "saved_year": 2016,
+      "saved_value": 5.0,
+      "raw_ocr": [
+        "HIR INDIA",
+        "500",
+        "DELHIGYMKHANACLUB",
+        "2013"
+      ],
+      "defects": []
+    },
+    {
+      "copy_id": 76,
+      "page": "India Commemoratives Vol 1 Pg 4 (Item 20)",
+      "saved_title": "Lineage Of Buddhism",
+      "saved_year": 2014,
+      "saved_value": 5.0,
+      "raw_ocr": [
+        "500",
+        "Drukpa Lineageof Buddhism",
+        "2014",
+        "INDIA"
+      ],
+      "defects": []
+    },
+    {
+      "copy_id": 75,
+      "page": "India Commemoratives Vol 1 Pg 4 (Item 18)",
+      "saved_title": "Legislative Assembly",
+      "saved_year": 2013,
+      "saved_value": 5.0,
+      "raw_ocr": [
+        "500",
+        "KERALA",
+        "AEGSRA",
+        "SEMBL",
+        "alle",
+        "INDIA",
+        "KERALALEGISLATIVEASSEMBLY"
+      ],
+      "defects": []
+    },
+    {
+      "copy_id": 72,
+      "page": "India Commemoratives Vol 1 Pg 4 (Item 14)",
+      "saved_title": "Food Corporation",
+      "saved_year": 2014,
+      "saved_value": 5.0,
+      "raw_ocr": [
+        "FOODCORPORATIONOFINDIA",
+        "2014",
+        "500",
+        "INDIA"
       ],
       "defects": []
     },
     {
       "copy_id": 71,
-      "page": "India Commemoratives Vol 1 Pg 1 (Item 24)",
-      "saved_title": "Baghare Baingan",
-      "saved_year": 2018,
+      "page": "India Commemoratives Vol 1 Pg 4 (Item 13)",
+      "saved_title": "Bahadur",
+      "saved_year": 2013,
       "saved_value": 5.0,
       "raw_ocr": [
-        "e Bainyat",
-        "500"
+        "INDIAHRA",
+        "RI EIG RAJ BAHADUR",
+        "500",
+        "2013"
+      ],
+      "defects": []
+    },
+    {
+      "copy_id": 70,
+      "page": "India Commemoratives Vol 1 Pg 4 (Item 12)",
+      "saved_title": "Babu Banarsi Das",
+      "saved_year": 2013,
+      "saved_value": 5.0,
+      "raw_ocr": [
+        "2013"
       ],
       "defects": []
     },
     {
       "copy_id": 69,
-      "page": "India Commemoratives Vol 1 Pg 1 (Item 22)",
-      "saved_title": "Ldli Dosa",
-      "saved_year": 2017,
+      "page": "India Commemoratives Vol 1 Pg 4 (Item 11)",
+      "saved_title": "Birth Anniversary Of Swami Vtvekan And",
+      "saved_year": 2013,
       "saved_value": 5.0,
       "raw_ocr": [
-        "diDosa",
-        "500"
+        "500HRdINDIA",
+        "2013",
+        "15OBIRTHANNIVERSARYOFSWAMIVIVEKANANDA"
       ],
       "defects": []
     },
     {
       "copy_id": 68,
-      "page": "India Commemoratives Vol 1 Pg 1 (Item 21)",
-      "saved_title": "Baby Appam",
-      "saved_year": 2017,
+      "page": "India Commemoratives Vol 1 Pg 4 (Item 10)",
+      "saved_title": "Birth Anniversary Of Swami Vivekananda",
+      "saved_year": 2013,
       "saved_value": 5.0,
       "raw_ocr": [
-        "Seviyan",
-        "BabyAppam",
-        "NBA",
         "500",
-        "2017"
+        "HTRCTINDIA",
+        "15OOBIRTHANNIVERSARYOFSWAMIVIVEKANANDA"
       ],
       "defects": []
     },
     {
       "copy_id": 67,
-      "page": "India Commemoratives Vol 1 Pg 1 (Item 20)",
-      "saved_title": "Poha Jaleti",
-      "saved_year": 2017,
+      "page": "India Commemoratives Vol 1 Pg 4 (Item 9)",
+      "saved_title": "Mohan",
+      "saved_year": 2014,
       "saved_value": 5.0,
-      "raw_ocr": [],
+      "raw_ocr": [
+        "500",
+        "HRINDIA",
+        "HASRATMOHANI",
+        "2014"
+      ],
+      "defects": []
+    },
+    {
+      "copy_id": 66,
+      "page": "India Commemoratives Vol 1 Pg 4 (Item 8)",
+      "saved_title": "Sahirludhianvi",
+      "saved_year": 2013,
+      "saved_value": 5.0,
+      "raw_ocr": [
+        "HIRINDIA",
+        "500",
+        "121911213129112",
+        "SAHIRLUDHIANVI",
+        "2013"
+      ],
       "defects": []
     },
     {
       "copy_id": 64,
-      "page": "India Commemoratives Vol 1 Pg 1 (Item 17)",
-      "saved_title": "Prasad Rice",
-      "saved_year": 2017,
-      "saved_value": 5.0,
-      "raw_ocr": [
-        "lanapase"
-      ],
-      "defects": []
-    },
-    {
-      "copy_id": 47,
-      "page": "India Commemoratives Vol 1 Pg 1 (Item 28)",
-      "saved_title": "Dada Bhai Naoroji",
-      "saved_year": 2017,
-      "saved_value": 5.0,
-      "raw_ocr": [
-        "HRGINDIA",
-        "DADABHAINAOROJI",
-        "500",
-        "2017"
-      ],
-      "defects": []
-    },
-    {
-      "copy_id": 46,
-      "page": "India Commemoratives Vol 1 Pg 1 (Item 26)",
-      "saved_title": "Inter National Airport",
-      "saved_year": 2017,
-      "saved_value": 5.0,
-      "raw_ocr": [
-        "Chhatragati Shivaji Intermational Airpont",
-        "2017",
-        "500",
-        "INDIA"
-      ],
-      "defects": []
-    },
-    {
-      "copy_id": 45,
-      "page": "India Commemoratives Vol 1 Pg 1 (Item 25)",
-      "saved_title": "International Airport",
-      "saved_year": 2017,
-      "saved_value": 15.0,
-      "raw_ocr": [
-        "1500",
-        "Chhatrapati Shivaji InternationalAirport",
-        "2017",
-        "INDIA"
-      ],
-      "defects": []
-    },
-    {
-      "copy_id": 42,
-      "page": "India Commemoratives Vol 1 Pg 1 (Item 16)",
-      "saved_title": "Sham Bhunath Singh",
-      "saved_year": 2017,
+      "page": "India Commemoratives Vol 1 Pg 4 (Item 6)",
+      "saved_title": "Mono Mont",
+      "saved_year": 2013,
       "saved_value": 5.0,
       "raw_ocr": [
         "500",
-        "HTRA",
-        "INDIA",
-        "201",
-        "DR SHAMBHUNATHSINGH"
+        "HRAINDIA",
+        "ikator",
+        "Movemont",
+        "2013"
       ],
       "defects": []
     },
     {
-      "copy_id": 41,
-      "page": "India Commemoratives Vol 1 Pg 1 (Item 15)",
-      "saved_title": "Rama Nuja Chary",
-      "saved_year": 2017,
-      "saved_value": 25.0,
-      "raw_ocr": [
-        "2500",
-        "INDIA",
-        "2017",
-        "RAMANUJACHARYA"
-      ],
-      "defects": []
-    },
-    {
-      "copy_id": 40,
-      "page": "India Commemoratives Vol 1 Pg 1 (Item 14)",
-      "saved_title": "The Poona Horse",
-      "saved_year": 2017,
+      "copy_id": 63,
+      "page": "India Commemoratives Vol 1 Pg 4 (Item 5)",
+      "saved_title": "Indian Institute Of Foreign Trade",
+      "saved_year": 2013,
       "saved_value": 5.0,
       "raw_ocr": [
         "500",
-        "HIRC",
-        "INDIA",
-        "2017",
-        "I  THE POONA HORSE"
+        "VIGNIDAIE",
+        "INDIANINSTITUTEOFFOREIGNTRADE"
       ],
       "defects": []
     },
     {
-      "copy_id": 39,
-      "page": "India Commemoratives Vol 1 Pg 1 (Item 13)",
-      "saved_title": "Post Payments Bank",
-      "saved_year": 2017,
+      "copy_id": 61,
+      "page": "India Commemoratives Vol 1 Pg 4 (Item 2)",
+      "saved_title": "Sathya Sai Baba",
+      "saved_year": 2013,
       "saved_value": 5.0,
       "raw_ocr": [
+        "HN IS IG SATHYA SAI BABA",
         "500",
-        "HTRGTINDIA",
-        "2017",
-        "INDIAPOSTPAYMENTSBANK"
+        "2013"
       ],
       "defects": []
     },
     {
-      "copy_id": 37,
-      "page": "India Commemoratives Vol 1 Pg 1 (Item 11)",
-      "saved_title": "Putt Appa",
-      "saved_year": 2017,
-      "saved_value": 10.0,
-      "raw_ocr": [
-        "1000",
-        "INDIA",
-        "V.Puttappa",
-        "2017"
-      ],
-      "defects": []
-    },
-    {
-      "copy_id": 36,
-      "page": "India Commemoratives Vol 1 Pg 1 (Item 9)",
-      "saved_title": "Ganesha Patwardhan",
-      "saved_year": 2017,
+      "copy_id": 60,
+      "page": "India Commemoratives Vol 1 Pg 4 (Item 1)",
+      "saved_title": "Ogiueklavya",
+      "saved_year": 2013,
       "saved_value": 5.0,
       "raw_ocr": [
-        "500",
-        "2017",
-        "DSHIVAJIRAO GANESHPATWARDHAN"
-      ],
-      "defects": []
-    },
-    {
-      "copy_id": 35,
-      "page": "India Commemoratives Vol 1 Pg 1 (Item 8)",
-      "saved_title": "Rama Chandra",
-      "saved_year": 2017,
-      "saved_value": 15.0,
-      "raw_ocr": [
-        "1500",
-        "INDIA",
-        "DR.M.GRAMACHANDRAN"
-      ],
-      "defects": []
-    },
-    {
-      "copy_id": 34,
-      "page": "India Commemoratives Vol 1 Pg 1 (Item 5)",
-      "saved_title": "Aatukun",
-      "saved_year": 2017,
-      "saved_value": 5.0,
-      "raw_ocr": [
-        "50",
-        "INDIA",
-        "AatukuriMolla",
-        "2017"
-      ],
-      "defects": []
-    },
-    {
-      "copy_id": 33,
-      "page": "India Commemoratives Vol 1 Pg 1 (Item 3)",
-      "saved_title": "Manna",
-      "saved_year": 2017,
-      "saved_value": 5.0,
-      "raw_ocr": [
-        "500",
-        "INDIA",
-        "2017"
-      ],
-      "defects": []
-    },
-    {
-      "copy_id": 32,
-      "page": "India Commemoratives Vol 1 Pg 1 (Item 2)",
-      "saved_title": "Aides Hmuk",
-      "saved_year": 2017,
-      "saved_value": 5.0,
-      "raw_ocr": [
-        "500",
-        "INDIA",
-        "2017",
-        "NANADESMU"
-      ],
-      "defects": []
-    },
-    {
-      "copy_id": 30,
-      "page": "India Commemoratives Vol 1 Pg 1 (Item 10)",
-      "saved_title": "Patna High Court",
-      "saved_year": 2015,
-      "saved_value": 5.0,
-      "raw_ocr": [
-        "Dalle",
-        "Patna High Court",
-        "INDIA",
+        "2013",
+        "EKLAVYA",
         "500"
       ],
       "defects": []
     },
     {
-      "copy_id": 29,
-      "page": "India Commemoratives Vol 1 Pg 1 (Item 8)",
-      "saved_title": "Swachh",
-      "saved_year": 2015,
+      "copy_id": 58,
+      "page": "India Commemoratives Vol 1 Pg 3 (Item 23)",
+      "saved_title": "Pratap Narayan",
+      "saved_year": 2013,
+      "saved_value": 5.0,
+      "raw_ocr": [
+        "INDIA",
+        "Pratap Narayan Mishra",
+        "plle",
+        "500"
+      ],
+      "defects": []
+    },
+    {
+      "copy_id": 57,
+      "page": "India Commemoratives Vol 1 Pg 3 (Item 22)",
+      "saved_title": "Achy Utha",
+      "saved_year": 2013,
+      "saved_value": 5.0,
+      "raw_ocr": [
+        "HRAINDIA",
+        "ACHYUTHAMENON",
+        "500",
+        "2013"
+      ],
+      "defects": []
+    },
+    {
+      "copy_id": 52,
+      "page": "India Commemoratives Vol 1 Pg 3 (Item 16)",
+      "saved_title": "Singh Lodhi",
+      "saved_year": 2013,
+      "saved_value": 5.0,
+      "raw_ocr": [
+        "2013",
+        "INDIA",
+        "500",
+        "GULABSINGHLODHI"
+      ],
+      "defects": []
+    },
+    {
+      "copy_id": 49,
+      "page": "India Commemoratives Vol 1 Pg 3 (Item 13)",
+      "saved_title": "Years Of Indian Science Congress",
+      "saved_year": 2013,
       "saved_value": 5.0,
       "raw_ocr": [
         "500",
-        "2015",
+        "1OOYEARSOFINDIANSCIENCECONGRESS",
+        "TRAINDIA",
+        "2013"
+      ],
+      "defects": []
+    },
+    {
+      "copy_id": 48,
+      "page": "India Commemoratives Vol 1 Pg 3 (Item 12)",
+      "saved_title": "The Times",
+      "saved_year": 2013,
+      "saved_value": 5.0,
+      "raw_ocr": [
+        "2013",
+        "THETIMES OFINDLA"
+      ],
+      "defects": []
+    },
+    {
+      "copy_id": 45,
+      "page": "India Commemoratives Vol 1 Pg 3 (Item 7)",
+      "saved_title": "Vigilance Commission",
+      "saved_year": 2013,
+      "saved_value": 5.0,
+      "raw_ocr": [
+        "500",
+        "Comission"
+      ],
+      "defects": []
+    },
+    {
+      "copy_id": 44,
+      "page": "India Commemoratives Vol 1 Pg 3 (Item 6)",
+      "saved_title": "Grist Indan Academy Of Pediatrics",
+      "saved_year": 2013,
+      "saved_value": 5.0,
+      "raw_ocr": [
+        "500",
+        "INDIA",
+        "NDANACADEAYOFPEDIATRICS"
+      ],
+      "defects": []
+    },
+    {
+      "copy_id": 43,
+      "page": "India Commemoratives Vol 1 Pg 3 (Item 5)",
+      "saved_title": "Central Bureau Of Investigation",
+      "saved_year": 2013,
+      "saved_value": 5.0,
+      "raw_ocr": [
+        "500",
+        "INDIA",
+        "CENTRALBUREAU OFINVESTIGATION"
+      ],
+      "defects": []
+    },
+    {
+      "copy_id": 42,
+      "page": "India Commemoratives Vol 1 Pg 3 (Item 4)",
+      "saved_title": "Malayala Manorama",
+      "saved_year": 2013,
+      "saved_value": 5.0,
+      "raw_ocr": [
+        "500",
+        "ECTINDIA",
+        "HUIGTHAITHTMALAYALAMANORAMA"
+      ],
+      "defects": []
+    },
+    {
+      "copy_id": 41,
+      "page": "India Commemoratives Vol 1 Pg 3 (Item 3)",
+      "saved_title": "Shivram Hari Rajguru",
+      "saved_year": 2013,
+      "saved_value": 5.0,
+      "raw_ocr": [
+        "500",
+        "500",
+        "DIA",
+        "GINDIA",
+        "GovndBallabhPantHoritalDe!",
+        "TOTTSHIVRAMHARIRAUGURU"
+      ],
+      "defects": []
+    },
+    {
+      "copy_id": 40,
+      "page": "India Commemoratives Vol 1 Pg 3 (Item 2)",
+      "saved_title": "Bhakra Dam",
+      "saved_year": 2013,
+      "saved_value": 5.0,
+      "raw_ocr": [
+        "500",
+        "HGINDIA",
+        "i BHAKRADAM"
+      ],
+      "defects": []
+    },
+    {
+      "copy_id": 38,
+      "page": "India Commemoratives Vol 1 Pg 2 (Item 22)",
+      "saved_title": "Shyama Charan Shukla",
+      "saved_year": 2012,
+      "saved_value": 5.0,
+      "raw_ocr": [
+        "2012",
+        "QRU SHYAMACHARANSHUKLA",
+        "500",
         "HRAINDIA"
+      ],
+      "defects": []
+    },
+    {
+      "copy_id": 37,
+      "page": "India Commemoratives Vol 1 Pg 2 (Item 21)",
+      "saved_title": "Kadadi",
+      "saved_year": 2012,
+      "saved_value": 5.0,
+      "raw_ocr": [
+        "HRAINDIA",
+        "500",
+        ".STM.B.KADADI",
+        "2012"
+      ],
+      "defects": []
+    },
+    {
+      "copy_id": 36,
+      "page": "India Commemoratives Vol 1 Pg 2 (Item 20)",
+      "saved_title": "Arhd Gigidapatil",
+      "saved_year": 2012,
+      "saved_value": 5.0,
+      "raw_ocr": [
+        "HTRAINDIA",
+        "2012",
+        "500"
+      ],
+      "defects": []
+    },
+    {
+      "copy_id": 35,
+      "page": "India Commemoratives Vol 1 Pg 2 (Item 19)",
+      "saved_title": "Narayana Swami",
+      "saved_year": 2012,
+      "saved_value": 5.0,
+      "raw_ocr": [
+        "2012",
+        "HRINDIA",
+        "T.S.NARAYANASWAMI"
+      ],
+      "defects": []
+    },
+    {
+      "copy_id": 34,
+      "page": "India Commemoratives Vol 1 Pg 2 (Item 18)",
+      "saved_title": "Motilal Nehru",
+      "saved_year": 2012,
+      "saved_value": 5.0,
+      "raw_ocr": [
+        "2012",
+        "MOTILALNEHRU",
+        "RAINDIA"
+      ],
+      "defects": []
+    },
+    {
+      "copy_id": 33,
+      "page": "India Commemoratives Vol 1 Pg 2 (Item 17)",
+      "saved_title": "Shiva Rathri Shivayogi",
+      "saved_year": 2012,
+      "saved_value": 5.0,
+      "raw_ocr": [
+        "500",
+        "SRI SHIVARATHRI SHIVAYOGI",
+        "HTRTINDIA"
+      ],
+      "defects": []
+    },
+    {
+      "copy_id": 32,
+      "page": "India Commemoratives Vol 1 Pg 2 (Item 16)",
+      "saved_title": "Durga Prasad Chaudhary",
+      "saved_year": 2012,
+      "saved_value": 2.0,
+      "raw_ocr": [
+        "500",
+        "DURGA PRASAD CHAUDHARY",
+        "2012"
+      ],
+      "defects": []
+    },
+    {
+      "copy_id": 30,
+      "page": "India Commemoratives Vol 1 Pg 2 (Item 14)",
+      "saved_title": "Venkata Rama",
+      "saved_year": 2012,
+      "saved_value": 5.0,
+      "raw_ocr": [
+        "R.VENKATARAMAN",
+        "2012"
+      ],
+      "defects": []
+    },
+    {
+      "copy_id": 29,
+      "page": "India Commemoratives Vol 1 Pg 2 (Item 13)",
+      "saved_title": "Ahmad Madani",
+      "saved_year": 2012,
+      "saved_value": 5.0,
+      "raw_ocr": [
+        "2012",
+        "HUSAIN AHMAD MADANI",
+        "2012"
       ],
       "defects": []
     },
     {
       "copy_id": 28,
-      "page": "India Commemoratives Vol 1 Pg 1 (Item 6)",
-      "saved_title": "Swachh Bharat",
-      "saved_year": 2015,
+      "page": "India Commemoratives Vol 1 Pg 2 (Item 12)",
+      "saved_title": "Ramgopal Maheshwari",
+      "saved_year": 2012,
       "saved_value": 5.0,
       "raw_ocr": [
         "500",
-        "2015",
-        "SWACHH BHARAT",
-        "HRAINDIA"
+        "INDIA",
+        "2012",
+        "RAMOOPALMAHESHWARI"
       ],
       "defects": []
     },
     {
       "copy_id": 27,
-      "page": "India Commemoratives Vol 1 Pg 1 (Item 5)",
-      "saved_title": "Swachh Bharat",
-      "saved_year": 2015,
+      "page": "India Commemoratives Vol 1 Pg 2 (Item 11)",
+      "saved_title": "Post Offpa",
+      "saved_year": 2012,
       "saved_value": 5.0,
       "raw_ocr": [
-        "2015",
-        "SWACHH BHARAT",
-        "HIRAINDIA"
+        "AIY RAICHLDREN'SDA",
+        "GIODUY2OOPOSTOFP",
+        "201",
+        "HR INDIA",
+        "500"
       ],
       "defects": []
     },
     {
       "copy_id": 26,
-      "page": "India Commemoratives Vol 1 Pg 1 (Item 4)",
-      "saved_title": "Indian Ocean And Rajendra",
-      "saved_year": 2015,
+      "page": "India Commemoratives Vol 1 Pg 2 (Item 10)",
+      "saved_title": "The Scinde Horse",
+      "saved_year": 2012,
       "saved_value": 5.0,
       "raw_ocr": [
-        "HIRT",
+        "HRATINDIA",
         "500",
-        "INDIA",
-        "2015",
-        "IndianOceanandRajendraCholal"
+        "THE SCINDE HORSE",
+        "HRCTINDIA",
+        "500",
+        "Karpoor ChandraKulish"
       ],
       "defects": []
     },
     {
-      "copy_id": 25,
-      "page": "India Commemoratives Vol 1 Pg 1 (Item 3)",
-      "saved_title": "Patna High Court",
-      "saved_year": 2015,
-      "saved_value": 5.0,
-      "raw_ocr": [
-        "JIRCT",
-        "Patna High Court",
-        "INDIA",
-        "500",
-        "2015"
-      ],
-      "defects": []
-    },
-    {
-      "copy_id": 23,
-      "page": "India Commemoratives Vol 1 Pg 1 (Item 1)",
-      "saved_title": "Seminary Kottayam",
-      "saved_year": 2015,
-      "saved_value": 5.0,
-      "raw_ocr": [
-        "500",
-        "INDIA",
-        "2015",
-        "QLDSEMINARY,KOTTAYAM"
-      ],
-      "defects": []
-    },
-    {
-      "copy_id": 18,
-      "page": "India Commemoratives Vol 1 Pg 1 (Item 9)",
-      "saved_title": "Champ Aran Satyagraha Centenary",
-      "saved_year": 2017,
+      "copy_id": 22,
+      "page": "India Commemoratives Vol 1 Pg 2 (Item 6)",
+      "saved_title": "Bugun Liocighla",
+      "saved_year": 2012,
       "saved_value": 25.0,
       "raw_ocr": [
-        "HTRCTINDIA",
         "2500",
-        "2017",
-        "TTRUTHCE IGI CHAMPARAN SATYAGRAHACENTENARY"
+        "INDIA",
+        "2012",
+        "BUGUNLIOCIGHLA"
+      ],
+      "defects": []
+    },
+    {
+      "copy_id": 21,
+      "page": "India Commemoratives Vol 1 Pg 2 (Item 5)",
+      "saved_title": "National Mathematics",
+      "saved_year": 2010,
+      "saved_value": 5.0,
+      "raw_ocr": [
+        "500",
+        "2010",
+        "NATIONALMATHEMATICSDAY"
+      ],
+      "defects": []
+    },
+    {
+      "copy_id": 19,
+      "page": "India Commemoratives Vol 1 Pg 2 (Item 2)",
+      "saved_title": "London 2012",
+      "saved_year": 2012,
+      "saved_value": 5.0,
+      "raw_ocr": [
+        "INDIA",
+        "500",
+        "london2012"
       ],
       "defects": []
     },
     {
       "copy_id": 16,
-      "page": "India Commemoratives Vol 1 Pg 1 (Item 6)",
-      "saved_title": "Bird Of Paradise Guinea Joint Issue",
-      "saved_year": 2017,
+      "page": "India Commemoratives Vol 1 Pg 1 (Item 20)",
+      "saved_title": "Consumer Protection Act 1986",
+      "saved_year": 2012,
       "saved_value": 5.0,
       "raw_ocr": [
-        "T3TQIST BIRDOFPARADISE",
         "INDIA",
-        "500",
-        "2017",
-        "INDIA-PAPUANEWGUINEA:JOINTISSUE"
+        "ConsumerProtection Act,1986",
+        "2012",
+        "JAD"
       ],
       "defects": []
     },
     {
       "copy_id": 15,
-      "page": "India Commemoratives Vol 1 Pg 1 (Item 5)",
-      "saved_title": "Ins Kalvari",
-      "saved_year": 2017,
+      "page": "India Commemoratives Vol 1 Pg 1 (Item 19)",
+      "saved_title": "Dargah Hari Fame",
+      "saved_year": 2012,
+      "saved_value": 3.0,
+      "raw_ocr": [
+        "800",
+        "Pelle",
+        "th",
+        "INDIA",
+        "URS.DARGAHSHARIFAJMER",
+        "2000",
+        "2012"
+      ],
+      "defects": []
+    },
+    {
+      "copy_id": 14,
+      "page": "India Commemoratives Vol 1 Pg 1 (Item 17)",
+      "saved_title": "Warli Painting",
+      "saved_year": 2012,
       "saved_value": 5.0,
       "raw_ocr": [
+        "2012",
         "500",
-        "HRCTINDIA",
-        "2017",
-        "INS KALVARI"
+        "INDIA",
+        "WARLIPAINTING"
       ],
       "defects": []
     },
     {
       "copy_id": 13,
-      "page": "India Commemoratives Vol 1 Pg 1 (Item 17)",
-      "saved_title": "Metro",
-      "saved_year": 2017,
-      "saved_value": 10.0,
+      "page": "India Commemoratives Vol 1 Pg 1 (Item 16)",
+      "saved_title": "Shekhawati Painting",
+      "saved_year": 2012,
+      "saved_value": 2.0,
       "raw_ocr": [
-        "1000",
+        "2012",
+        "2000",
         "INDIA",
-        "2017",
-        "METRO"
+        "SHEKHAWATI PAINTING"
+      ],
+      "defects": []
+    },
+    {
+      "copy_id": 11,
+      "page": "India Commemoratives Vol 1 Pg 1 (Item 13)",
+      "saved_title": "Dargah Sharif",
+      "saved_year": 2012,
+      "saved_value": 5.0,
+      "raw_ocr": [
+        "Dale",
+        "800",
+        "th",
+        "INDIA",
+        "URS.DARGAHSHARIEAJMER",
+        "500"
+      ],
+      "defects": []
+    },
+    {
+      "copy_id": 10,
+      "page": "India Commemoratives Vol 1 Pg 1 (Item 11)",
+      "saved_title": "Airborne Warning And Control System",
+      "saved_year": 2012,
+      "saved_value": 5.0,
+      "raw_ocr": [
+        "INDIA",
+        "500",
+        "2012",
+        "AIREORNEWARNINGANDCONTROLSYSTEM"
       ],
       "defects": []
     },
     {
       "copy_id": 9,
-      "page": "India Commemoratives Vol 1 Pg 1 (Item 11)",
-      "saved_title": "Cycle Rickshaw",
-      "saved_year": 2017,
+      "page": "India Commemoratives Vol 1 Pg 1 (Item 10)",
+      "saved_title": "International Centre",
+      "saved_year": 2012,
       "saved_value": 5.0,
       "raw_ocr": [
+        "IRCTINDIA",
         "500",
-        "INDLA",
-        "2017",
-        "CYCLERICKSHAW"
+        "SUSTSSIGCUC INDIAINTERNATIONALCENTRE",
+        "2012"
       ],
       "defects": []
     },
     {
       "copy_id": 8,
       "page": "India Commemoratives Vol 1 Pg 1 (Item 9)",
-      "saved_title": "Horse Carriage",
-      "saved_year": 2017,
-      "saved_value": 25.0,
+      "saved_title": "Civil Aviation Centenary",
+      "saved_year": 2012,
+      "saved_value": 5.0,
       "raw_ocr": [
-        "2500",
+        "500",
         "INDIA",
-        "2017",
-        "EIST TIST HORSE CARRIAGE"
+        "2012",
+        "HI QHIA TIGIT CIVIL AVIATIONCENTENARY"
       ],
       "defects": []
     },
     {
       "copy_id": 7,
-      "page": "India Commemoratives Vol 1 Pg 1 (Item 8)",
-      "saved_title": "Bullock Cart",
-      "saved_year": 2017,
-      "saved_value": 5.0,
+      "page": "India Commemoratives Vol 1 Pg 1 (Item 7)",
+      "saved_title": "Civil Aviation Centenary",
+      "saved_year": 2012,
+      "saved_value": 20.0,
       "raw_ocr": [
-        "500",
+        "2000",
         "INDIA",
-        "2017",
-        "TI BULLOCK CART"
+        "2012",
+        "TIR HIT TGT CIVIL AVIATION CENTENARY"
       ],
       "defects": []
     },
     {
       "copy_id": 6,
       "page": "India Commemoratives Vol 1 Pg 1 (Item 6)",
-      "saved_title": "School Rickshaw",
-      "saved_year": 2017,
-      "saved_value": 25.0,
+      "saved_title": "Civil Aviation Centenary",
+      "saved_year": 2012,
+      "saved_value": 5.0,
       "raw_ocr": [
-        "2500",
-        "INDLA",
-        "2017",
-        "R SCHOOLRICKSHAW"
+        "500",
+        "INDIA",
+        "20",
+        "HIR QAI ZIGIT CIVIL AVIATIONCENTENARY"
       ],
       "defects": []
     },
     {
       "copy_id": 5,
       "page": "India Commemoratives Vol 1 Pg 1 (Item 5)",
-      "saved_title": "Napa Lanquin",
-      "saved_year": 2017,
-      "saved_value": 10.0,
+      "saved_title": "Puran Chandra Gupta",
+      "saved_year": 2012,
+      "saved_value": 5.0,
       "raw_ocr": [
-        "1000",
-        "VICINI",
-        "2017",
-        "T MEEANAPALANQUIN"
+        "MONIPAIN",
+        "Puran Chandra Gupta",
+        "500"
       ],
+      "defects": []
+    },
+    {
+      "copy_id": 4,
+      "page": "India Commemoratives Vol 1 Pg 1 (Item 4)",
+      "saved_title": "Godiji Temple Mumbai",
+      "saved_year": 2012,
+      "saved_value": 5.0,
+      "raw_ocr": [],
       "defects": []
     },
     {
       "copy_id": 3,
       "page": "India Commemoratives Vol 1 Pg 1 (Item 3)",
-      "saved_title": "Hand Rickshaw",
-      "saved_year": 2017,
-      "saved_value": 15.0,
+      "saved_title": "Abel Uayhob Uroncollfoltucokow",
+      "saved_year": 2012,
+      "saved_value": 5.0,
       "raw_ocr": [
-        "1500",
-        "aIRd",
-        "VICINI",
-        "RRIT HANDRICKSHAW"
+        "INDIA",
+        "LATH"
+      ],
+      "defects": []
+    },
+    {
+      "copy_id": 1,
+      "page": "India Commemoratives Vol 1 Pg 1 (Item 1)",
+      "saved_title": "Alleppey Lapp",
+      "saved_year": 2012,
+      "saved_value": 2.0,
+      "raw_ocr": [
+        "2000"
       ],
       "defects": []
     }

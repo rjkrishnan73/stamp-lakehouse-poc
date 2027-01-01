@@ -25,6 +25,8 @@ services:
       - ./mariadb_data:/var/lib/mysql
 
   stamp-web:
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     build:
       context: .
       dockerfile: Dockerfile.web
@@ -46,6 +48,8 @@ services:
       - mariadb
 
   stamp-spark:
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     build: .
     container_name: stamp-spark
     ports:
