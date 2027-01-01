@@ -93,7 +93,7 @@ def _merge_continuous_twin_stamps(boxes, gray_img):
                 continue
             left, right = (boxes[i], boxes[j]) if x1 < x2 else (boxes[j], boxes[i])
             gap = right[0] - (left[0] + left[2])
-            if 0 <= gap <= int(0.25 * min(w1, w2)):
+            if -6 <= gap <= 12 and (w1 + w2) / float(max(h1, h2)) <= 2.65:
                 # Sample brightness in the vertical bridge between the two halves
                 gx1 = max(0, left[0] + left[2] - 4)
                 gx2 = min(w_img, right[0] + 4)
@@ -180,7 +180,7 @@ def detect_and_crop_items(bgr_img, scan_mode="stamp_page"):
         device="cpu",
         retina_masks=False,
         imgsz=1024,
-        conf=0.25,
+        conf=0.18,
         iou=0.75,
         verbose=False,
     )
