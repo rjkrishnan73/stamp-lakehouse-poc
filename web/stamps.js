@@ -14,36 +14,75 @@ async function loadStats() {
 
 async function uploadPhoto() {
   const fileInput = document.getElementById('photoFile');
-  if (!fileInput.files.length) return alert("Pick a photo first!");
-  const fd = new FormData();
-  fd.append('photo', fileInput.files.item(0));
-  fd.append('album_name', document.getElementById('album').value);
-  fd.append('page_number', document.getElementById('page').value);
-  fd.append('country_name', document.getElementById('country').value);
-  fd.append('title', document.getElementById('title').value);
-  fd.append('item_type', document.getElementById('itemType').value);
-  fd.append('cancellation_status', document.getElementById('cancelStatus').value);
-  fd.append('gum_condition', document.getElementById('gumCond').value);
-  fd.append('value_inr', document.getElementById('valInr').value);
-  fd.append('themes', document.getElementById('themes').value);
-  fd.append('scan_mode', document.getElementById('autoCrop').value);
-  fd.append('skip_duplicates', document.getElementById('skipDups').checked ? 'true' : 'false');
+  const totalFiles = fileInput.files.length;
+  if (!totalFiles) return alert("Pick one or more album page photos first!");
 
-  document.getElementById('uploadResult').innerHTML = "<p>Running OpenCV Crop + 4-Corner Tesseract OCR...</p>";
-  const res = await fetch('/stamp-api/upload', { method: 'POST', body: fd });
-  const data = await res.json();
-  if (!res.ok) return alert(data.error || "Upload failed");
+  const startPage = parseInt(document.getElementById('page').value || '1', 10);
+  const resultDiv = document.getElementById('uploadResult');
+  let allProcessedItems = [];
+  let totalSavedCount = 0;
 
-  document.getElementById('uploadResult').innerHTML = `<p><strong>${data.message}</strong></p>` +
-    data.items.map(it => `
-      <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
-        <img class="thumb" src="${it.crop_image}">
-        <div><strong>${it.country}</strong> — ${it.title} | Value: <b>₹${it.value_inr}</b>
-          ${it.is_duplicate ? `<span class="badge dup">${it.skipped ? 'SKIPPED DUPLICATE' : 'DUPLICATE SAVED'} (${it.previous_copies_found} prior)</span>` : `<span class="badge ok">SAVED (#${it.copy_id})</span>`}
+  for (let i = 0; i < totalFiles; i++) {
+    const file = fileInput.files.item(i);
+    const currentPageNum = startPage + i;
+    const pct = Math.round((i / totalFiles) * 100);
+
+    resultDiv.innerHTML = `
+      <div style="padding:10px;background:#f1f5f9;border-radius:6px;margin-bottom:10px;">
+        <strong>Processing Page ${i + 1} of ${totalFiles}:</strong> ${file.name} (Album Pg ${currentPageNum})...
+        <div style="background:#cbd5e1;height:10px;border-radius:5px;margin-top:6px;overflow:hidden;">
+          <div style="background:#2563eb;width:${pct}%;height:100%;transition:width 0.3s;"></div>
         </div>
-      </div>`).join('');
-  loadStats();
-  loadAllStamps();
+      </div>` + renderUploadedPreview(allProcessedItems);
+
+    const fd = new FormData();
+    fd.append('photo', file);
+    fd.append('album_name', document.getElementById('album').value);
+    fd.append('page_number', String(currentPageNum));
+    fd.append('country_name', document.getElementById('country').value);
+    fd.append('title', document.getElementById('title').value);
+    fd.append('item_type', document.getElementById('itemType').value);
+    fd.append('cancellation_status', document.getElementById('cancelStatus').value);
+    fd.append('gum_condition', document.getElementById('gumCond').value);
+    fd.append('value_inr', document.getElementById('valInr').value);
+    fd.append('themes', document.getElementById('themes').value);
+    fd.append('scan_mode', document.getElementById('autoCrop').value);
+    fd.append('skip_duplicates', document.getElementById('skipDups').checked ? 'true' : 'false');
+
+    const res = await fetch('/stamp-api/upload', { method: 'POST', body: fd });
+    const data = await res.json();
+    if (!res.ok) {
+      alert(`Failed on ${file.name}: ` + (data.error || "Upload failed"));
+      break;
+    }
+
+    totalSavedCount += (data.items ? data.items.length : 0);
+    allProcessedItems = allProcessedItems.concat(
+      (data.items || []).map(it => ({ ...it, _pageNum: currentPageNum, _fileName: file.name }))
+    );
+
+    // Refresh stats & catalog table incrementally after every completed page
+    loadStats();
+    loadAllStamps();
+  }
+
+  document.getElementById('page').value = String(startPage + totalFiles);
+  fileInput.value = '';
+  resultDiv.innerHTML = `
+    <div style="padding:10px;background:#dcfce7;border:1px solid #86efac;border-radius:6px;margin-bottom:10px;">
+      <strong>Batch Complete!</strong> Processed <b>${totalFiles}</b> page(s) — extracted <b>${totalSavedCount}</b> stamp(s).
+    </div>` + renderUploadedPreview(allProcessedItems);
+}
+
+function renderUploadedPreview(items) {
+  if (!items.length) return '';
+  return items.map(it => `
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
+      <img class="thumb" src="${it.crop_image}">
+      <div><small>[Pg ${it._pageNum}]</small> <strong>${it.country}</strong> — ${it.title} | Value: <b>₹${it.value_inr}</b>
+        ${it.is_duplicate ? `<span class="badge dup">${it.skipped ? 'SKIPPED DUPLICATE' : 'DUPLICATE SAVED'} (${it.previous_copies_found} prior)</span>` : `<span class="badge ok">SAVED (#${it.copy_id})</span>`}
+      </div>
+    </div>`).join('');
 }
 
 async function saveRow(copyId) {
