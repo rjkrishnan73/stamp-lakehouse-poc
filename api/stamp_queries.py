@@ -73,6 +73,10 @@ def delete_copy(copy_id):
     conn = get_db()
     cursor = conn.cursor()
     cursor.execute("DELETE FROM stamp_copies WHERE copy_id = %s", (copy_id,))
+    cursor.execute("SELECT COUNT(*) FROM stamp_copies")
+    if cursor.fetchone()[0] == 0:
+        cursor.execute("ALTER TABLE stamp_copies AUTO_INCREMENT = 1")
+        cursor.execute("ALTER TABLE stamp_images AUTO_INCREMENT = 1")
     conn.commit()
     cursor.close()
     conn.close()
