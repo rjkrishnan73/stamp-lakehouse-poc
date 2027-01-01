@@ -13,6 +13,8 @@ docker cp "$PROJECT_DIR/api/stamp_helpers.py" stamp-web:/app/stamp_helpers.py
 docker cp "$PROJECT_DIR/api/stamp_upload.py" stamp-web:/app/stamp_upload.py
 docker cp "$PROJECT_DIR/api/stamp_catalog.py" stamp-web:/app/stamp_catalog.py
 docker cp "$PROJECT_DIR/api/stamp_queries.py" stamp-web:/app/stamp_queries.py
+docker cp "$PROJECT_DIR/api/stamp_service.py" stamp-web:/app/stamp_service.py
+docker cp "$PROJECT_DIR/web/styles.css" stamp-web:/usr/share/nginx/html/styles.css
 docker cp "$PROJECT_DIR/web/index.html" stamp-web:/usr/share/nginx/html/index.html
 docker cp "$PROJECT_DIR/web/stamps.html" stamp-web:/usr/share/nginx/html/stamps.html
 docker cp "$PROJECT_DIR/web/stamps.js" stamp-web:/usr/share/nginx/html/stamps.js
