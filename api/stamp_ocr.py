@@ -9,7 +9,7 @@ from collections import Counter
 import cv2
 
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "").strip()
-MODEL_POOL = ["gemini-3.5-flash-lite", "gemini-flash-latest", "gemini-2.5-flash-lite"]
+MODEL_POOL = ["gemini-3.5-flash-lite", "gemini-flash-latest", "gemini-flash-lite-latest", "gemma-4-31b-it"]
 GEMINI_HOST = "https://generativelanguage." + "googleapis.com"
 _CALL_COUNTER = 0
 
@@ -76,7 +76,7 @@ def _call_gemini_with_retry(b64_img, api_key):
             text_out = raw["candidates"][0]["content"]["parts"][0]["text"]
             return json.loads(text_out)
         except urllib.error.HTTPError as e:
-            if e.code == 429:
+            if e.code in {429, 500, 502, 503, 504}:
                 wait_s = 12 if attempt >= 2 else 2
                 print(f"[Gemini 429 Rate Limit on {model_id}] Rotating/waiting {wait_s}s (attempt {attempt + 1}/6)...", flush=True)
                 time.sleep(wait_s)
