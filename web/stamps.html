@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Philately Vault — Stamp Lakehouse &amp; AI Catalog</title>
-  <link rel="stylesheet" href="/styles.css?v=1">
+  <link rel="stylesheet" href="/styles.css?v=2">
 </head>
 <body>
   <div id="loginOverlay">
@@ -15,23 +15,32 @@
       <div id="loginError" class="login-err"></div>
       <div style="margin-bottom:12px;">
         <label for="loginUser">Username</label>
-        <input id="loginUser" placeholder="admin or viewer" autocomplete="username" onkeydown="if(event.key==='Enter') submitLogin()">
+        <input id="loginUser" placeholder="Enter username" autocomplete="username" onkeydown="if(event.key==='Enter') submitLogin()">
       </div>
       <div style="margin-bottom:14px;">
         <label for="loginPass">Password</label>
         <input type="password" id="loginPass" placeholder="Enter password" autocomplete="current-password" onkeydown="if(event.key==='Enter') submitLogin()">
       </div>
       <button onclick="submitLogin()" style="padding:11px;font-size:14px;">Sign In</button>
-      <div class="cred-hint">
-        <strong>Default Accounts:</strong><br>
-        • Admin (Full Access): <code>admin</code> / <code>Admin@123</code><br>
-        • Viewer (Read-Only): <code>viewer</code> / <code>Viewer@123</code>
+    </div>
+  </div>
+
+  <div id="changePwModal" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,0.75);z-index:95;align-items:center;justify-content:center;padding:16px;">
+    <div class="login-box" style="max-width:380px;">
+      <h3 style="margin:0 0 6px;">Update Your Password</h3>
+      <p style="margin:0 0 14px;font-size:12px;color:var(--muted);">Enter your current password and choose a new password (min 6 chars).</p>
+      <div id="changePwMsg" class="login-err"></div>
+      <div style="margin-bottom:10px;"><label>Current Password</label><input type="password" id="curPwInput"></div>
+      <div style="margin-bottom:10px;"><label>New Password</label><input type="password" id="newPwInput"></div>
+      <div style="margin-bottom:14px;"><label>Confirm New Password</label><input type="password" id="confirmPwInput"></div>
+      <div style="display:flex;gap:8px;">
+        <button onclick="submitChangePassword()">Update Password</button>
+        <button onclick="closeChangePwModal()" style="background:#64748b;">Cancel</button>
       </div>
     </div>
   </div>
 
   <div id="zoomModal" onclick="this.style.display='none'"><img id="zoomImg" src="" alt="Zoomed Stamp"></div>
-
   <div id="appShell" class="hidden">
     <header class="topbar">
       <div class="brand">
@@ -44,11 +53,19 @@
       <div class="user-bar">
         <span id="userGreeting" style="font-size:13px;color:#e2e8f0;"></span>
         <span id="userRoleBadge" class="role-pill"></span>
+        <button class="btn-logout" style="background:rgba(255,255,255,0.08);" onclick="openChangePwModal()">Change Password</button>
         <button class="btn-logout" onclick="logoutUser()">Sign Out</button>
       </div>
     </header>
 
-    <main class="container">
+    <div class="container" style="padding-bottom:0;margin-bottom:0;">
+      <div style="display:flex;gap:10px;border-bottom:2px solid var(--border);padding-bottom:10px;">
+        <button id="tabBtnCatalog" class="btn-sm" style="padding:8px 16px;font-size:13px;" onclick="switchMainTab('catalog')">Stamp Catalog &amp; Search</button>
+        <button id="tabBtnUsers" class="btn-sm admin-only" style="padding:8px 16px;font-size:13px;background:#475569;" onclick="switchMainTab('users')">User Management &amp; Password Reset</button>
+      </div>
+    </div>
+
+    <main id="tabCatalog" class="container">
       <div class="card" id="statsCard">Loading stock valuation...</div>
 
       <div class="card admin-only" id="uploadCard">
@@ -88,7 +105,7 @@
               <option>Not Applicable</option>
             </select>
           </div>
-          <div><label>Themes (comma-separated)</label><input id="themes" placeholder="Buddha, Gandhi, Rose"></div>
+          <div><label>Themes (comma-separated)</label><input id="themes" placeholder="Buddha, Gandhi, Wildlife"></div>
           <div>
             <label>Scan Mode</label>
             <select id="autoCrop">
@@ -109,7 +126,6 @@
         <button onclick="uploadPhoto()">Upload &amp; Process Stamps</button>
         <div id="uploadResult" style="margin-top:12px;"></div>
       </div>
-
       <div class="card">
         <div class="card-header">
           <h3>2. Search by Theme / Subject Text or Reverse Photo</h3>
@@ -118,7 +134,7 @@
         <div class="grid">
           <div>
             <label>Text / Theme / Year Search</label>
-            <input id="searchTheme" placeholder="Type subject or text (e.g., Buddha, Gandhi, 2015)...">
+            <input id="searchTheme" placeholder="Type subject or series (e.g., Summit, Lighthouse, 2015)...">
             <button onclick="searchByTheme()">Search Catalog &amp; Country Breakdown</button>
           </div>
           <div>
@@ -142,8 +158,38 @@
         <div class="table-wrap" id="allStampsList">Loading inventory...</div>
       </div>
     </main>
+    <main id="tabUsers" class="container hidden">
+      <div class="card">
+        <div class="card-header">
+          <h3>Create New User Account</h3>
+          <span style="font-size:12px;color:var(--muted);">Admin-Only Access Control</span>
+        </div>
+        <div class="grid">
+          <div><label>Username</label><input id="newUserLogin" placeholder="e.g. collector1"></div>
+          <div><label>Display Name</label><input id="newUserDisplay" placeholder="e.g. Ravi Kumar"></div>
+          <div>
+            <label>Account Role</label>
+            <select id="newUserRole">
+              <option value="viewer">Viewer (Read-Only Access)</option>
+              <option value="admin">Admin (Full Upload &amp; Edit Access)</option>
+            </select>
+          </div>
+          <div><label>Initial Password (min 6 chars)</label><input type="password" id="newUserPass" placeholder="Set password"></div>
+        </div>
+        <button onclick="createNewUser()" style="max-width:220px;">Create User Account</button>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3>Existing Users &amp; Password Reset</h3>
+          <span style="font-size:12px;color:var(--muted);">Reset any user's password or revoke access</span>
+        </div>
+        <div class="table-wrap" id="usersTableWrap">Loading users...</div>
+      </div>
+    </main>
   </div>
 
   <script src="/stamps.js?v=6"></script>
+  <script src="/auth_users.js?v=1"></script>
 </body>
 </html>
