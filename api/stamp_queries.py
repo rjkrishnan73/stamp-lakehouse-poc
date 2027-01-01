@@ -196,7 +196,7 @@ def get_stats():
 
 @query_bp.route("/rotate/<int:copy_id>", methods=["POST"])
 def rotate_stamp_image(copy_id):
-    import cv2, hashlib, boto3
+    import os, cv2, hashlib, boto3
     from botocore.client import Config
     from stamp_helpers import get_db, decode_mobile_image, compute_phash
 
