@@ -93,10 +93,13 @@ def search_stamps():
         SELECT c.country_name AS country, COUNT(sc.copy_id) AS count
         FROM stamp_copies sc JOIN stamp_issues si ON sc.issue_id = si.issue_id JOIN countries c ON si.country_id = c.country_id
         LEFT JOIN issue_themes it ON si.issue_id = it.issue_id LEFT JOIN themes t ON it.theme_id = t.theme_id
-        WHERE LOWER(COALESCE(t.theme_name, '')) LIKE LOWER(%s) OR LOWER(si.title) LIKE LOWER(%s)
+        WHERE LOWER(COALESCE(t.theme_name, '')) LIKE LOWER(%s)
+           OR LOWER(si.title) LIKE LOWER(%s)
+           OR CAST(COALESCE(si.issue_year, '') AS CHAR) LIKE %s
+           OR LOWER(c.country_name) LIKE LOWER(%s)
         GROUP BY c.country_name
     """,
-        (f"%{theme}%", f"%{theme}%"),
+        (f"%{theme}%", f"%{theme}%", f"%{theme}%", f"%{theme}%"),
     )
     country_breakdown = cursor.fetchall()
     cursor.execute(
@@ -105,10 +108,14 @@ def search_stamps():
                (SELECT image_path FROM stamp_images WHERE copy_id = sc.copy_id LIMIT 1) AS image_path
         FROM stamp_copies sc JOIN stamp_issues si ON sc.issue_id = si.issue_id JOIN countries c ON si.country_id = c.country_id JOIN albums a ON sc.album_id = a.album_id
         LEFT JOIN issue_themes it ON si.issue_id = it.issue_id LEFT JOIN themes t ON it.theme_id = t.theme_id
-        WHERE LOWER(COALESCE(t.theme_name, '')) LIKE LOWER(%s) OR LOWER(si.title) LIKE LOWER(%s)
+        WHERE LOWER(COALESCE(t.theme_name, '')) LIKE LOWER(%s)
+           OR LOWER(si.title) LIKE LOWER(%s)
+           OR CAST(COALESCE(si.issue_year, '') AS CHAR) LIKE %s
+           OR LOWER(c.country_name) LIKE LOWER(%s)
+           OR LOWER(a.album_name) LIKE LOWER(%s)
         ORDER BY c.country_name, a.album_name, sc.page_number
     """,
-        (f"%{theme}%", f"%{theme}%"),
+        (f"%{theme}%", f"%{theme}%", f"%{theme}%", f"%{theme}%", f"%{theme}%"),
     )
     items = cursor.fetchall()
     cursor.close()
