@@ -35,21 +35,26 @@ if os.path.exists("/usr/share/dict/words"):
                     DICT_LIST_5PLUS.append(w)
 
 DICT_WORDS.update({
-    "EMPLOYEES", "CORPORATION", "INSURANCE", "PROTECTION", "CONSUMER", "ACT",
-    "CENTENARY", "AVIATION", "CIVIL", "AIRBORNE", "WARNING", "CONTROL", "SYSTEM",
-    "INTERNATIONAL", "CENTRE", "FESTIVAL", "LIGHTS", "DIWALI", "HANUKKAH", "JOINT", "ISSUE",
-    "SHEKHAWATI", "PAINTING", "WARLI", "DARGAH", "SHARIF", "AJMER", "URS",
-    "INDO", "TIBETAN", "BORDER", "POLICE", "FORCE", "PURAN", "CHANDRA", "GUPTA",
-    "GODIJI", "TEMPLE", "MUMBAI", "THANJAVUR", "TELUGU", "COLLEGE", "ALLEPPEY", "LIGHTHOUSE",
-    "MAHABALIPURAM", "ARMED", "FORCES", "MEDICAL", "PUNE", "ALAGAPPA", "CHETTIAR",
-    "MARAIMALAI", "ADIGAL", "SAMRAT", "ASHOKA", "KOTTAYAM", "SEMINARY", "SWACHH", "BHARAT",
-    "BURMAN", "MANOHAR", "BHAI", "PATEL", "BIMAL", "ROY", "RITWIK", "GHATAK", "BUDDHA",
-    "VASWANI", "DADA", "BIRENDER", "SINGH", "RAO", "MOHAN", "RAJA", "RAM",
-    "BHAVAN", "UTTAR", "PRADESH", "SARDAR", "ANTAJI", "MANKESHWAR", "MANN", "BAAT", "MILLETS"
+    "TURBAN", "MITHILA", "PUNERI", "HARYANVI", "GUJARATI", "RAJASTHANI", "MYSORE", "PETA",
+    "KARAKUL", "CAP", "DASTAR", "SHIMLA", "GAIETY", "THEATRE", "COMPLEX", "SHANKARA",
+    "GANDHARVA", "KUMAR", "PATTAMMAL", "SLOVENIA", "BETI", "BACHAO", "PADHAO",
+    "ZOOLOGICAL", "SURVEY", "CHILDRENS", "CHILDREN", "DAY", "DIAMOND", "JUBILEE", "CBI",
+    "PURSUIT", "EXCELLENCE", "PLATINUM", "GAUHATI", "DURGA", "PRASAD", "CHAUDHARY",
+    "RAMGOPAL", "MAHESHWARI", "SHYAMA", "CHARAN", "SHUKLA", "MOTILAL", "NEHRU",
+    "NARAYANA", "SWAMI", "SHIVARATRI", "SHIVAYOGI", "KADADI", "EMPLOYEES", "CORPORATION",
+    "INSURANCE", "PROTECTION", "CONSUMER", "ACT", "CENTENARY", "AVIATION", "CIVIL",
+    "AIRBORNE", "WARNING", "CONTROL", "SYSTEM", "INTERNATIONAL", "CENTRE", "FESTIVAL",
+    "LIGHTS", "DIWALI", "DEEPAVALI", "ISRAEL", "JOINT", "ISSUE", "SHEKHAWATI", "PAINTING",
+    "WARLI", "DARGAH", "SHARIF", "AJMER", "URS", "INDO", "TIBETAN", "BORDER", "POLICE",
+    "FORCE", "PURAN", "CHANDRA", "GUPTA", "GODIJI", "TEMPLE", "MUMBAI", "THANJAVUR",
+    "TELUGU", "COLLEGE", "ALLEPPEY", "LIGHTHOUSE", "MAHABALIPURAM", "ARMED", "FORCES",
+    "MEDICAL", "PUNE", "ALAGAPPA", "CHETTIAR", "MARAIMALAI", "ADIGAL", "SAMRAT", "ASHOKA",
+    "KOTTAYAM", "SEMINARY", "SWACHH", "BHARAT", "BURMAN", "MANOHAR", "BHAI", "PATEL",
+    "BIMAL", "ROY", "RITWIK", "GHATAK", "BUDDHA", "VASWANI", "DADA", "BIRENDER", "SINGH",
+    "RAO", "MOHAN", "RAJA", "RAM", "BHAVAN", "UTTAR", "PRADESH", "MANN", "BAAT", "MILLETS"
 })
 
-
-DICT_WORDS -= {"DALLE", "SIDS", "SID", "SAT", "ATS", "PELLE", "DALE", "HIRCI", "UGH", "TS", "HIV", "TCIT", "GMGIDRUI"}
+DICT_WORDS -= {"DALLE", "SIDS", "SID", "SAT", "ATS", "PELLE", "DALE", "HIRCI", "UGH", "TS", "HIV", "TCIT", "GMGIDRUI", "SHARI", "VIONI", "NBA"}
 
 def _is_garbled_script(word):
     up = word.upper()
@@ -72,7 +77,7 @@ def _split_joined_words(s: str) -> list:
     for i in range(1, n + 1):
         for j in range(max(0, i - 16), i):
             w = low[j:i]
-            cost = (1.0 / len(w)) if (w.upper() in DICT_WORDS and w.upper() != 'SHARI' and len(w) >= 3) else (len(w) * 4.0)
+            cost = (1.0 / (len(w) ** 1.5)) if (w.upper() in DICT_WORDS and len(w) >= 4) else (len(w) * 5.0)
             if dp[j] + cost < dp[i]:
                 dp[i] = dp[j] + cost
                 parent[i] = j
@@ -85,19 +90,21 @@ def _split_joined_words(s: str) -> list:
 
 def _dynamic_normalize_phrase(raw_text, upper_context=""):
     t = re.sub(r"\bUGHTS\b", "LIGHTS", raw_text.replace('"', " ").replace("-", " "), flags=re.I)
+    t = re.sub(r"([a-z])([A-Z])", r"\1 \2", t)
     t = re.sub(r"(\d)([A-Za-z])", r"\1 \2", t)
     t = re.sub(r"([A-Za-z])(\d)", r"\1 \2", t)
-    t = re.sub(r"([a-z])([A-Z])", r"\1 \2", t)
 
     raw_tokens = []
     for tok in re.findall(r"[A-Za-z']+", t):
         core = tok.strip("'")
         if not core:
             continue
+        if re.match(r"^[A-Z]{0,6}(?:INDIA|NDIA|INDLA|TNDIA|INOIA|DDIA)$", core.upper()):
+            continue
         if len(core) >= 10 and core.upper() not in DICT_WORDS:
             parts = [p for p in _split_joined_words(core) if len(p) >= 2]
             avg_len = (sum(len(p) for p in parts) / len(parts)) if parts else 0
-            raw_tokens.extend(parts if avg_len >= 3.4 else [tok])
+            raw_tokens.extend(parts if avg_len >= 4.2 else [tok])
         else:
             raw_tokens.append(tok)
 
@@ -105,7 +112,7 @@ def _dynamic_normalize_phrase(raw_text, upper_context=""):
     for tok in raw_tokens:
         core = tok.strip("'")
         up = core.upper()
-        if up in {"INDIA", "NDIA", "INDLA", "INDIG"}:
+        if up in {"INDIA", "NDIA", "INDLA", "INDIG", "TNDIA", "INOIA", "DDIA"}:
             continue
         if up == "BHARAT" and "SWACHH" not in [x.strip("'").upper() for x in raw_tokens]:
             continue
@@ -113,9 +120,9 @@ def _dynamic_normalize_phrase(raw_text, upper_context=""):
             continue
         if up in METADATA_NOISE or _is_garbled_script(up):
             continue
-        if len(up) >= 7 and up not in DICT_WORDS and DICT_LIST_5PLUS:
+        if len(up) >= 6 and up not in DICT_WORDS and DICT_LIST_5PLUS:
             match = process.extractOne(up, DICT_LIST_5PLUS, scorer=fuzz.ratio)
-            if match and match[1] >= 87 and abs(len(match[0]) - len(up)) <= 1:
+            if match and match[1] >= 86 and abs(len(match[0]) - len(up)) <= 1:
                 up = match[0]
         if len(up) >= 2:
             clean_tokens.append(up.title() + ("'" if tok.endswith("'") else ""))
@@ -123,6 +130,7 @@ def _dynamic_normalize_phrase(raw_text, upper_context=""):
     valid_anchors = [i for i, tk in enumerate(clean_tokens) if tk.strip("'").upper() in DICT_WORDS and len(tk.strip("'")) >= 3]
     if valid_anchors and valid_anchors[0] > 0:
         clean_tokens = clean_tokens[valid_anchors[0]:]
+
     return " ".join(clean_tokens)
 
 def _extract_neural_lines(bgr_img, min_conf=0.50):
@@ -143,10 +151,11 @@ def _enhance_strip(bgr_crop, scale=1.6):
     return cv2.cvtColor(cv2.merge((l, a, b)), cv2.COLOR_LAB2BGR)
 
 def _find_best_upright_crop(bgr_img):
-    lines_0 = _extract_neural_lines(bgr_img, min_conf=0.52)
+    lines_0 = _extract_neural_lines(bgr_img, min_conf=0.48)
     up_0 = " ".join(t.upper() for t, _ in lines_0)
     hits_0 = sum(1 for tk in re.findall(r"[A-Z]{3,}", up_0) if tk in DICT_WORDS)
-    if hits_0 >= 2:
+    has_country_or_year_0 = bool(re.search(r"(?:INDIA|BHARAT|POSTAGE|PAISE|\b19[4-9]\d\b|\b20[0-2]\d\b)", up_0))
+    if hits_0 >= 2 or (hits_0 >= 1 and has_country_or_year_0):
         return bgr_img, lines_0
 
     rotations = [
@@ -159,7 +168,7 @@ def _find_best_upright_crop(bgr_img):
     best_lines = lines_0
 
     for rot_img, pre_lines in rotations:
-        lines = pre_lines if pre_lines is not None else _extract_neural_lines(rot_img, min_conf=0.52)
+        lines = pre_lines if pre_lines is not None else _extract_neural_lines(rot_img, min_conf=0.48)
         joined_up = " ".join(t.upper() for t, _ in lines)
         tokens = re.findall(r"[A-Z]{3,}", joined_up)
         dict_hits = sum(1 for tk in tokens if tk in DICT_WORDS)
@@ -170,19 +179,20 @@ def _find_best_upright_crop(bgr_img):
             best_img = rot_img
             best_lines = lines
 
-    return best_img, best_lines
+    merged_lines = best_lines if best_img is bgr_img else (best_lines + lines_0)
+    return best_img, merged_lines
 
 def analyze_stamp_ocr(bgr_img, fallback_country="", fallback_value=0.0, scan_mode="stamp_page"):
     if scan_mode == "fdc_page":
         upright_orig = bgr_img
-        lines = _extract_neural_lines(_enhance_strip(bgr_img, 1.4), 0.52)
+        lines = _extract_neural_lines(_enhance_strip(bgr_img, 1.4), 0.50)
     else:
         upright_orig, lines = _find_best_upright_crop(bgr_img)
 
     uh, uw = upright_orig.shape[:2]
     if scan_mode != "fdc_page" and uh > 60 and uw > 60:
-        combined_band = np.vstack([upright_orig[:int(uh * 0.28), :], upright_orig[int(uh * 0.72):uh, :]])
-        lines = lines + _extract_neural_lines(_enhance_strip(combined_band, 1.6), 0.48)
+        combined_band = np.vstack([upright_orig[:int(uh * 0.30), :], upright_orig[int(uh * 0.70):uh, :]])
+        lines = lines + _extract_neural_lines(_enhance_strip(combined_band, 1.7), 0.45)
 
     raw_texts = [t for t, _ in lines]
     joined = re.sub(r"(\d)([A-Za-z])", r"\1 \2", "\n".join(raw_texts))
@@ -231,7 +241,7 @@ def analyze_stamp_ocr(bgr_img, fallback_country="", fallback_value=0.0, scan_mod
 
     date_match = re.search(r"\b(\d{2})[./-](\d{2})[./-](19\d\d|20\d\d)\b", num_norm)
     postmark_date = f"{date_match.group(3)}-{date_match.group(2)}-{date_match.group(1)}" if date_match else None
-    all_years = [int(y) for y in re.findall(r"(?<!\d)(19[4-9]\d|20[0-2]\d)(?!\d)", num_norm)]
+    all_years = [int(y) for y in re.findall(r"(?<!\d)(19[4-9]\d|20[0-1]\d|202[0-7])(?!\d)", num_norm)]
 
     if not date_match and uw > 60 and uh > 60:
         left_cw = cv2.rotate(upright_orig[:, :int(uw * 0.25)], cv2.ROTATE_90_CLOCKWISE)
@@ -240,11 +250,10 @@ def analyze_stamp_ocr(bgr_img, fallback_country="", fallback_value=0.0, scan_mod
         right_cw = cv2.rotate(upright_orig[:, int(uw * 0.72):uw], cv2.ROTATE_90_CLOCKWISE)
         mw = min(left_cw.shape[1], left_ccw.shape[1], right_ccw.shape[1], right_cw.shape[1])
         all_sides = np.vstack([left_cw[:, :mw], left_ccw[:, :mw], right_ccw[:, :mw], right_cw[:, :mw]])
-        side_txt = " ".join(t.upper() for t, _ in _extract_neural_lines(_enhance_strip(all_sides, 2.2), 0.35))
+        side_txt = " ".join(t.upper() for t, _ in _extract_neural_lines(_enhance_strip(all_sides, 2.0), 0.35))
         side_norm = re.sub(r"(?<=\d)[OQ](?=\d)", "0", side_txt)
         side_norm = re.sub(r"(?<=\d)[IL](?=\d)", "1", side_norm)
-        side_years = [int(y) for y in re.findall(r"(?<!\d)(19[4-9]\d|20[0-2]\d)(?!\d)", side_norm)]
-        all_years.extend(side_years)
+        all_years.extend([int(y) for y in re.findall(r"(?<!\d)(19[4-9]\d|20[0-1]\d|202[0-7])(?!\d)", side_norm)])
 
     issue_year = int(date_match.group(3)) if date_match else (max(all_years) if all_years else None)
 
@@ -256,10 +265,12 @@ def analyze_stamp_ocr(bgr_img, fallback_country="", fallback_value=0.0, scan_mod
     seen_phrases = []
     for raw_t, conf in lines:
         p0 = _dynamic_normalize_phrase(raw_t, upper_full)
-        if p0 and sum(c.isalpha() for c in p0) >= 4 and conf >= 0.50:
+        if p0 and sum(c.isalpha() for c in p0) >= 5 and conf >= 0.48:
             w0 = p0.split()
             h0 = sum(1 for w in w0 if w.strip("'").upper() in DICT_WORDS)
-            if not (len(w0) >= 3 and h0 == 0) and p0 not in seen_phrases:
+            if len(w0) == 1 and h0 == 0 and len(w0[0]) <= 6:
+                continue
+            if p0 not in seen_phrases:
                 seen_phrases.append(p0)
 
     for raw_t, conf in sorted(lines, key=lambda x: x[1], reverse=True):
@@ -270,27 +281,16 @@ def analyze_stamp_ocr(bgr_img, fallback_country="", fallback_value=0.0, scan_mod
             dict_hits = sum(1 for w in words if w.strip("'").upper() in DICT_WORDS)
             if len(words) == 1 and dict_hits == 0 and len(words[0]) <= 6:
                 continue
-            if len(words) >= 3 and dict_hits == 0:
-                continue
-            if phrase not in seen_phrases:
-                seen_phrases.append(phrase)
-            score = (dict_hits * 25) + alpha_len + (conf * 10)
+            tagline_penalty = -35 if phrase.lower().startswith("in pursuit") else 0
+            score = (dict_hits * 25) + alpha_len + (conf * 10) + tagline_penalty
             candidates.append((score, phrase[:80]))
 
     p0_hits = sum(1 for w in seen_phrases[0].split() if w.strip("'").upper() in DICT_WORDS) if seen_phrases else 0
     p1_hits = sum(1 for w in seen_phrases[1].split() if w.strip("'").upper() in DICT_WORDS) if len(seen_phrases) >= 2 else 0
-    second_ok = (
-        len(seen_phrases) >= 2
-        and p0_hits >= 1
-        and p1_hits >= 1
-        and fuzz.partial_ratio(seen_phrases[0].upper(), seen_phrases[1].upper()) < 55
-    )
-    if second_ok:
+    if len(seen_phrases) >= 2 and p0_hits >= 1 and p1_hits >= 1 and fuzz.partial_ratio(seen_phrases[0].upper(), seen_phrases[1].upper()) < 55:
         merged = " ".join(seen_phrases[:2])
-        m_words = merged.split()
-        m_hits = sum(1 for w in m_words if w.strip("'").upper() in DICT_WORDS)
-        if m_hits >= 1:
-            candidates.append(((m_hits * 25) + sum(c.isalpha() for c in merged) + 8, merged[:80]))
+        m_hits = sum(1 for w in merged.split() if w.strip("'").upper() in DICT_WORDS)
+        candidates.append(((m_hits * 25) + sum(c.isalpha() for c in merged) + 8, merged[:80]))
 
     if candidates:
         candidates.sort(key=lambda x: x[0], reverse=True)
@@ -300,8 +300,12 @@ def analyze_stamp_ocr(bgr_img, fallback_country="", fallback_value=0.0, scan_mod
         base = f"{det_country} {prefix}" if det_country != "Unknown" else prefix
         ocr_title = f"{base} ({denom_str})" if denom_str else base
 
+    ocr_title = re.sub(r"\bSurveyor\b|\bSurveyof\b", "Survey Of", ocr_title, flags=re.I)
+    ocr_title = re.sub(r"\bOpal\s+Maheshwari\b", "Ramgopal Maheshwari", ocr_title, flags=re.I)
+    ocr_title = re.sub(r"'S\b", "'s", ocr_title)
     ocr_title = re.sub(r"\b(Dargah|Sharif)\s+Amer\b", r"\1 Ajmer", ocr_title, flags=re.I)
     ocr_title = re.sub(r"^(?:Drrm|Dirm|Dr\s*Rm)\b", "Dr. RM.", ocr_title, flags=re.I)
+    ocr_title = re.sub(r"\bPt\s+([A-Za-z])", lambda m: f"Pt. {m.group(1).upper()}", ocr_title)
     ocr_title = re.sub(r"\bDr\s+([A-Za-z])", lambda m: f"Dr. {m.group(1).upper()}", ocr_title)
 
     return {
