@@ -167,9 +167,15 @@ def list_all_stamps():
     cursor = conn.cursor(dictionary=True)
     cursor.execute("""
         SELECT sc.copy_id, c.country_name, si.title, si.issue_year, si.item_type, sc.cancellation_status, a.album_name, sc.page_number, sc.row_slot,
-               COALESCE(sc.valuation_override_inr, si.base_value_inr) AS value_inr, img.image_path, img.perceptual_hash
+               COALESCE(sc.valuation_override_inr, si.base_value_inr) AS value_inr, img.image_path, img.perceptual_hash,
+               CASE WHEN LOCATE('|', COALESCE(ap.full_page_image_path, '')) > 0
+                    THEN SUBSTRING_INDEX(ap.full_page_image_path, '|', -1)
+                    ELSE '' END AS source_filename
         FROM stamp_copies sc JOIN stamp_issues si ON sc.issue_id = si.issue_id JOIN countries c ON si.country_id = c.country_id
-        JOIN albums a ON sc.album_id = a.album_id LEFT JOIN stamp_images img ON sc.copy_id = img.copy_id ORDER BY sc.copy_id DESC
+        JOIN albums a ON sc.album_id = a.album_id
+        LEFT JOIN stamp_images img ON sc.copy_id = img.copy_id
+        LEFT JOIN album_pages ap ON img.page_id = ap.page_id
+        ORDER BY sc.copy_id DESC
     """)
     rows = cursor.fetchall()
     cursor.close()

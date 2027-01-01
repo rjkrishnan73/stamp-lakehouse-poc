@@ -56,7 +56,8 @@ def _process_single_page_bytes(raw_bytes, params):
     page_filename = f"page_{uuid.uuid4().hex[:10]}.jpg"
     ok_p, p_buf = cv2.imencode(".jpg", bgr_img, [int(cv2.IMWRITE_JPEG_QUALITY), 92])
     s3.put_object(Bucket=BUCKET, Key=f"bronze/pages/{page_filename}", Body=p_buf.tobytes(), ContentType="image/jpeg")
-    page_web_path = f"/stamp_media/pages/{page_filename}"
+    orig_name = (params.get("source_filename") or "").strip()
+    page_web_path = f"/stamp_media/pages/{page_filename}" + (f"|{orig_name}" if orig_name else "")
 
     prepared = []
     ai_page_items = detect_and_analyze_page_ai(bgr_img, fallback_country, fallback_val, scan_mode=scan_mode)
@@ -206,7 +207,7 @@ def _process_single_page_bytes(raw_bytes, params):
     }
 
 
-def _extract_form_params(form):
+def _extract_form_params(form, source_filename=""):
     return {
         "album_name": form.get("album_name", "General Album").strip() or "General Album",
         "page_number": int(form.get("page_number") or 1),
@@ -219,6 +220,7 @@ def _extract_form_params(form):
         "themes_raw": form.get("themes", ""),
         "scan_mode": form.get("scan_mode", "stamp_page"),
         "skip_duplicates": form.get("skip_duplicates", "false") == "true",
+        "source_filename": source_filename,
     }
 
 
@@ -227,7 +229,7 @@ def upload_page():
     if "photo" not in request.files:
         return jsonify({"error": "No photo uploaded"}), 400
     try:
-        res = _process_single_page_bytes(request.files["photo"].read(), _extract_form_params(request.form))
+        res = _process_single_page_bytes(request.files["photo"].read(), _extract_form_params(request.form, request.files["photo"].filename or ""))
         return jsonify(res)
     except ValueError as ve:
         return jsonify({"error": str(ve)}), 400
@@ -246,7 +248,7 @@ def _run_batch_worker(job_id, file_items, base_params):
                 "current_file": fname,
                 "message": f"Processing Page {idx} of {total_pages} ({fname}) — Pg {page_num}...",
             })
-            page_params = dict(base_params, page_number=page_num)
+            page_params = dict(base_params, page_number=page_num, source_filename=fname)
             try:
                 res = _process_single_page_bytes(raw_bytes, page_params)
                 saved_total += res["saved_count"]

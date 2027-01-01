@@ -152,7 +152,7 @@ async function loadAllStamps() {
       <td><input id="c_${r.copy_id}" value="${r.country_name}" style="width:95px;"></td>
       <td><input id="t_${r.copy_id}" value="${r.title}" style="width:320px;"></td>
       <td><input type="number" id="y_${r.copy_id}" value="${r.issue_year || ''}" placeholder="Year" style="width:68px;"></td>
-      <td>${r.album_name}<br>Pg ${r.page_number} (${r.row_slot})</td>
+      <td>${r.album_name}<br>Pg ${r.page_number} (${r.row_slot})${r.source_filename ? `<br><small style="color:#64748b;font-size:11px;">📄 ${r.source_filename}</small>` : ""}</td>
       <td><input type="number" id="v_${r.copy_id}" value="${r.value_inr}" style="width:75px;"></td>
       <td>
         <button class="btn-sm" onclick="saveRow(${r.copy_id})">Save</button>
