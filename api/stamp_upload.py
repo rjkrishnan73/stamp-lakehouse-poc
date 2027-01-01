@@ -8,6 +8,7 @@ from stamp_helpers import (
     decode_mobile_image,
     compute_phash,
     analyze_stamp_ocr,
+    analyze_stamp_batch,
     apply_page_context,
     detect_and_crop_items,
     get_or_create_id,
@@ -48,6 +49,13 @@ def upload_page():
 
     cropped_items = detect_and_crop_items(bgr_img, scan_mode=scan_mode)
     prepared = []
+    batch_ocr_results = analyze_stamp_batch(
+        [c_img for c_img, _ in cropped_items],
+        fallback_country,
+        fallback_val,
+        scan_mode=scan_mode,
+    )
+
     for idx, (crop_img, coords) in enumerate(cropped_items, start=1):
         ok_c, c_buf = cv2.imencode(".jpg", crop_img, [int(cv2.IMWRITE_JPEG_QUALITY), 92])
         if not ok_c:
@@ -56,7 +64,7 @@ def upload_page():
         sha256_val = hashlib.sha256(crop_bytes).hexdigest()
         phash_val = compute_phash(crop_img)
 
-        ocr = analyze_stamp_ocr(crop_img, fallback_country, fallback_val, scan_mode=scan_mode)
+        ocr = batch_ocr_results[idx - 1]
         if False:
             continue
 
