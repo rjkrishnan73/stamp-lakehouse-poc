@@ -161,6 +161,8 @@ def _process_single_page_bytes(raw_bytes, params):
         row = cursor.fetchone()
         if row:
             issue_id = row[0]
+            if item["year"]:
+                cursor.execute("UPDATE stamp_issues SET issue_year = COALESCE(issue_year, %s) WHERE issue_id = %s", (item["year"], issue_id))
         else:
             cursor.execute(
                 "INSERT INTO stamp_issues (country_id, title, issue_year, denomination, item_type, base_value_inr) VALUES (%s,%s,%s,%s,%s,%s)",

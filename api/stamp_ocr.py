@@ -24,7 +24,7 @@ PAGE_DETECT_PROMPT = (
     "(1) Read vertical/sideways/corner margin text word-for-word without guessing (e.g., distinguish 'African Rhinoceros' from 'Indian Rhinoceros', 'Thomson\'s Gazelle', 'Blackbuck'). "
     "(2) If the stamp belongs to a multi-stamp set or joint issue (e.g., '3rd India-Africa Forum Summit', 'India - Slovenia: Joint Issue', 'India Israel Joint Issue'), ALWAYS combine BOTH the series/event name AND the unique subject ('<Series> - <Unique Subject>'). "
     "(3) HINDI / FOREIGN FALLBACK: If the unique subject on the stamp is printed only in Hindi/Devanagari or a foreign language with no English subject name, TRANSLATE the Hindi/foreign subject into English and append it (e.g., 'India - Slovenia: Joint Issue - <Translated Hindi/Slovenian Subject>'). If no unique text exists at all, append a 2-3 word description of the distinct artwork so different stamps in a set never share an identical title. Ignore 'INDIA', 'BHARAT', and 'POSTAGE'.\n"
-    "- year: 4-digit issue year printed on the stamp as an integer (1900-2027), or null if not printed.\n"
+    "- year: 4-digit issue year as an integer (1900-2027). Read the micro-print year in the stamp corner, AND if the tiny corner year is blurred in the full-page image, provide the exact official philatelic issue year of that stamp (e.g. 2017 for Indian Cuisine / Caves of Meghalaya). Only return null if completely unknown.\n"
     "- value_inr: Face value in Rupees as a float (on Indian stamps: 500 paise = 5.0, 1000 = 10.0, 1500 = 15.0, 2000 = 20.0, 2500 = 25.0, 7500 = 75.0, 10000 = 100.0, 50 = 0.50; do NOT confuse '50 Years' or '200th Test' with face value; 0.0 if unreadable).\n"
     "- item_type: 'First Day Cover (FDC)' if this is a full envelope cover, otherwise null."
 )
