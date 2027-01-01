@@ -1,7 +1,21 @@
 import hashlib
+import threading
+import time
 import uuid
 import cv2
 from flask import Blueprint, jsonify, request
+
+_JOB_LOCK = threading.Lock()
+_ACTIVE_JOB = {
+    "running": False,
+    "job_id": None,
+    "current_page": 0,
+    "total_pages": 0,
+    "current_file": "",
+    "saved_total": 0,
+    "skipped_total": 0,
+    "message": "Idle",
+}
 from stamp_helpers import (
     get_db,
     get_s3,
@@ -18,26 +32,22 @@ from stamp_helpers import (
 upload_bp = Blueprint("upload_bp", __name__)
 BUCKET = "stamps"
 
-@upload_bp.route("/upload", methods=["POST"])
-def upload_page():
-    if "photo" not in request.files:
-        return jsonify({"error": "No photo uploaded"}), 400
-    raw_bytes = request.files["photo"].read()
+def _process_single_page_bytes(raw_bytes, params):
     bgr_img = decode_mobile_image(raw_bytes)
     if bgr_img is None:
-        return jsonify({"error": "Unsupported image format"}), 400
+        raise ValueError("Unsupported image format")
 
-    album_name = request.form.get("album_name", "General Album").strip()
-    page_number = int(request.form.get("page_number", 1))
-    fallback_country = request.form.get("country_name", "").strip()
-    manual_title = request.form.get("title", "").strip()
-    form_item_type = request.form.get("item_type", "Single Stamp")
-    gum_condition = request.form.get("gum_condition", "MNH (Mint Never Hinged)")
-    form_cancel = request.form.get("cancellation_status", "Uncancelled / Mint")
-    fallback_val = float(request.form.get("value_inr") or 0)
-    themes_raw = request.form.get("themes", "")
-    scan_mode = request.form.get("scan_mode", "stamp_page")
-    skip_duplicates = request.form.get("skip_duplicates", "false") == "true"
+    album_name = params["album_name"]
+    page_number = params["page_number"]
+    fallback_country = params["fallback_country"]
+    manual_title = params["manual_title"]
+    form_item_type = params["form_item_type"]
+    gum_condition = params["gum_condition"]
+    form_cancel = params["form_cancel"]
+    fallback_val = params["fallback_val"]
+    themes_raw = params["themes_raw"]
+    scan_mode = params["scan_mode"]
+    skip_duplicates = params["skip_duplicates"]
 
     s3 = get_s3()
     if BUCKET not in [b["Name"] for b in s3.list_buckets().get("Buckets", [])]:
@@ -186,11 +196,106 @@ def upload_page():
     conn.commit()
     cursor.close()
     conn.close()
-    return jsonify({
+    return {
         "status": "success",
         "page_image": page_web_path,
         "total_detected": len(prepared),
         "saved_count": len(prepared) - skipped_count,
         "skipped_duplicates": skipped_count,
         "items": results,
+    }
+
+
+def _extract_form_params(form):
+    return {
+        "album_name": form.get("album_name", "General Album").strip() or "General Album",
+        "page_number": int(form.get("page_number") or 1),
+        "fallback_country": form.get("country_name", "").strip(),
+        "manual_title": form.get("title", "").strip(),
+        "form_item_type": form.get("item_type", "Single Stamp"),
+        "gum_condition": form.get("gum_condition", "MNH (Mint Never Hinged)"),
+        "form_cancel": form.get("cancellation_status", "Uncancelled / Mint"),
+        "fallback_val": float(form.get("value_inr") or 0),
+        "themes_raw": form.get("themes", ""),
+        "scan_mode": form.get("scan_mode", "stamp_page"),
+        "skip_duplicates": form.get("skip_duplicates", "false") == "true",
+    }
+
+
+@upload_bp.route("/upload", methods=["POST"])
+def upload_page():
+    if "photo" not in request.files:
+        return jsonify({"error": "No photo uploaded"}), 400
+    try:
+        res = _process_single_page_bytes(request.files["photo"].read(), _extract_form_params(request.form))
+        return jsonify(res)
+    except ValueError as ve:
+        return jsonify({"error": str(ve)}), 400
+
+
+def _run_batch_worker(job_id, file_items, base_params):
+    global _ACTIVE_JOB
+    saved_total = 0
+    skipped_total = 0
+    total_pages = len(file_items)
+    try:
+        for idx, (fname, raw_bytes) in enumerate(file_items, start=1):
+            page_num = base_params["page_number"] + (idx - 1)
+            _ACTIVE_JOB.update({
+                "current_page": idx,
+                "current_file": fname,
+                "message": f"Processing Page {idx} of {total_pages} ({fname}) — Pg {page_num}...",
+            })
+            page_params = dict(base_params, page_number=page_num)
+            try:
+                res = _process_single_page_bytes(raw_bytes, page_params)
+                saved_total += res["saved_count"]
+                skipped_total += res["skipped_duplicates"]
+                _ACTIVE_JOB.update({
+                    "saved_total": saved_total,
+                    "skipped_total": skipped_total,
+                })
+            except Exception as exc:
+                print(f"[Background Batch Error] {fname}: {exc}", flush=True)
+                _ACTIVE_JOB["message"] = f"Page {idx} ({fname}) warning: {exc}"
+    finally:
+        _ACTIVE_JOB.update({
+            "running": False,
+            "current_page": total_pages,
+            "saved_total": saved_total,
+            "skipped_total": skipped_total,
+            "message": f"Completed {total_pages} page(s): {saved_total} stamps saved ({skipped_total} duplicates skipped).",
+        })
+        _JOB_LOCK.release()
+
+
+@upload_bp.route("/upload-batch", methods=["POST"])
+def upload_batch():
+    files = request.files.getlist("photos")
+    if not files:
+        return jsonify({"error": "No photos uploaded"}), 400
+
+    if not _JOB_LOCK.acquire(blocking=False):
+        return jsonify({"error": "A background upload job is already running. Please wait until it finishes.", "job": _ACTIVE_JOB}), 409
+
+    file_items = [(f.filename or f"page_{i+1}.jpg", f.read()) for i, f in enumerate(files)]
+    base_params = _extract_form_params(request.form)
+    job_id = uuid.uuid4().hex[:8]
+    _ACTIVE_JOB.update({
+        "running": True,
+        "job_id": job_id,
+        "current_page": 1,
+        "total_pages": len(file_items),
+        "current_file": file_items[0][0],
+        "saved_total": 0,
+        "skipped_total": 0,
+        "message": f"Starting background job for {len(file_items)} page(s)...",
     })
+    t = threading.Thread(target=_run_batch_worker, args=(job_id, file_items, base_params), daemon=True)
+    t.start()
+    return jsonify({"status": "started", "job": _ACTIVE_JOB}), 202
+
+
+@upload_bp.route("/job-status", methods=["GET"])
+def get_job_status():
+    return jsonify(_ACTIVE_JOB)

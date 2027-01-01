@@ -12,67 +12,98 @@ async function loadStats() {
     <strong>Duplicate Images in Stock:</strong> ${dupHtml}`;
 }
 
+let _pollTimer = null;
+
+function _setUploadLocked(locked) {
+  const btns = document.querySelectorAll('button[onclick="uploadPhoto()"]');
+  btns.forEach(b => {
+    b.disabled = locked;
+    b.style.opacity = locked ? '0.55' : '1';
+    b.style.cursor = locked ? 'not-allowed' : 'pointer';
+    b.textContent = locked ? 'Background Job Running...' : 'Upload & Process Stamps';
+  });
+}
+
+async function pollJobStatus() {
+  try {
+    const res = await fetch('/stamp-api/job-status', { cache: 'no-store' });
+    if (!res.ok) return;
+    const job = await res.json();
+    const resultDiv = document.getElementById('uploadResult');
+
+    if (job.running) {
+      _setUploadLocked(true);
+      const pct = job.total_pages > 0 ? Math.min(95, Math.round(((job.current_page - 1) / job.total_pages) * 100)) : 10;
+      resultDiv.innerHTML = `
+        <div style="padding:12px;background:#eff6ff;border:1px solid #93c5fd;border-radius:6px;margin-bottom:10px;">
+          <strong>Background Job Active (Job #${job.job_id}):</strong> ${job.message}
+          <br><small>Saved so far: <b>${job.saved_total}</b> | Skipped duplicates: <b>${job.skipped_total}</b> (Safe to refresh page — job continues in background)</small>
+          <div style="background:#cbd5e1;height:10px;border-radius:5px;margin-top:6px;overflow:hidden;">
+            <div style="background:#2563eb;width:${pct}%;height:100%;transition:width 0.4s;"></div>
+          </div>
+        </div>`;
+      loadStats();
+      loadAllStamps();
+      if (!_pollTimer) {
+        _pollTimer = setInterval(pollJobStatus, 3000);
+      }
+    } else {
+      _setUploadLocked(false);
+      if (_pollTimer) {
+        clearInterval(_pollTimer);
+        _pollTimer = null;
+        resultDiv.innerHTML = `
+          <div style="padding:10px;background:#dcfce7;border:1px solid #86efac;border-radius:6px;margin-bottom:10px;">
+            <strong>Batch Complete!</strong> ${job.message}
+          </div>`;
+        loadStats();
+        loadAllStamps();
+      }
+    }
+  } catch (e) {
+    console.warn("Job status poll error:", e);
+  }
+}
+
 async function uploadPhoto() {
   const fileInput = document.getElementById('photoFile');
   const totalFiles = fileInput.files.length;
   if (!totalFiles) return alert("Pick one or more album page photos first!");
 
   const startPage = parseInt(document.getElementById('page').value || '1', 10);
-  const resultDiv = document.getElementById('uploadResult');
-  let allProcessedItems = [];
-  let totalSavedCount = 0;
-
+  const fd = new FormData();
   for (let i = 0; i < totalFiles; i++) {
-    const file = fileInput.files.item(i);
-    const currentPageNum = startPage + i;
-    const pct = Math.round((i / totalFiles) * 100);
+    fd.append('photos', fileInput.files.item(i));
+  }
+  fd.append('album_name', document.getElementById('album').value);
+  fd.append('page_number', String(startPage));
+  fd.append('country_name', document.getElementById('country').value);
+  fd.append('title', document.getElementById('title').value);
+  fd.append('item_type', document.getElementById('itemType').value);
+  fd.append('cancellation_status', document.getElementById('cancelStatus').value);
+  fd.append('gum_condition', document.getElementById('gumCond').value);
+  fd.append('value_inr', document.getElementById('valInr').value);
+  fd.append('themes', document.getElementById('themes').value);
+  fd.append('scan_mode', document.getElementById('autoCrop').value);
+  fd.append('skip_duplicates', document.getElementById('skipDups').checked ? 'true' : 'false');
 
-    resultDiv.innerHTML = `
-      <div style="padding:10px;background:#f1f5f9;border-radius:6px;margin-bottom:10px;">
-        <strong>Processing Page ${i + 1} of ${totalFiles}:</strong> ${file.name} (Album Pg ${currentPageNum})...
-        <div style="background:#cbd5e1;height:10px;border-radius:5px;margin-top:6px;overflow:hidden;">
-          <div style="background:#2563eb;width:${pct}%;height:100%;transition:width 0.3s;"></div>
-        </div>
-      </div>` + renderUploadedPreview(allProcessedItems);
-
-    const fd = new FormData();
-    fd.append('photo', file);
-    fd.append('album_name', document.getElementById('album').value);
-    fd.append('page_number', String(currentPageNum));
-    fd.append('country_name', document.getElementById('country').value);
-    fd.append('title', document.getElementById('title').value);
-    fd.append('item_type', document.getElementById('itemType').value);
-    fd.append('cancellation_status', document.getElementById('cancelStatus').value);
-    fd.append('gum_condition', document.getElementById('gumCond').value);
-    fd.append('value_inr', document.getElementById('valInr').value);
-    fd.append('themes', document.getElementById('themes').value);
-    fd.append('scan_mode', document.getElementById('autoCrop').value);
-    fd.append('skip_duplicates', document.getElementById('skipDups').checked ? 'true' : 'false');
-
-    const res = await fetch('/stamp-api/upload', { method: 'POST', body: fd });
-    const data = await res.json();
-    if (!res.ok) {
-      alert(`Failed on ${file.name}: ` + (data.error || "Upload failed"));
-      break;
-    }
-
-    totalSavedCount += (data.items ? data.items.length : 0);
-    allProcessedItems = allProcessedItems.concat(
-      (data.items || []).map(it => ({ ...it, _pageNum: currentPageNum, _fileName: file.name }))
-    );
-
-    // Refresh stats & catalog table incrementally after every completed page
-    loadStats();
-    loadAllStamps();
+  _setUploadLocked(true);
+  const res = await fetch('/stamp-api/upload-batch', { method: 'POST', body: fd });
+  const data = await res.json();
+  if (!res.ok) {
+    alert(data.error || "A background job is already running.");
+    pollJobStatus();
+    return;
   }
 
   document.getElementById('page').value = String(startPage + totalFiles);
   fileInput.value = '';
-  resultDiv.innerHTML = `
-    <div style="padding:10px;background:#dcfce7;border:1px solid #86efac;border-radius:6px;margin-bottom:10px;">
-      <strong>Batch Complete!</strong> Processed <b>${totalFiles}</b> page(s) — extracted <b>${totalSavedCount}</b> stamp(s).
-    </div>` + renderUploadedPreview(allProcessedItems);
+  pollJobStatus();
 }
+
+window.addEventListener('DOMContentLoaded', () => {
+  pollJobStatus();
+});
 
 function renderUploadedPreview(items) {
   if (!items.length) return '';
