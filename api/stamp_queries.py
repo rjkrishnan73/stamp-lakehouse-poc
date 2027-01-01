@@ -192,3 +192,49 @@ def get_stats():
     cursor.close()
     conn.close()
     return jsonify({"valuation": valuation, "duplicate_groups": duplicates})
+
+
+@queries_bp.route("/rotate/<int:copy_id>", methods=["POST"])
+def rotate_stamp_image(copy_id):
+    import cv2, hashlib, boto3
+    from botocore.client import Config
+    from stamp_helpers import get_db, decode_mobile_image, compute_phash
+
+    conn = get_db()
+    cursor = conn.cursor(dictionary=True)
+    cursor.execute("SELECT image_id, image_path FROM stamp_images WHERE copy_id = %s LIMIT 1", (copy_id,))
+    row = cursor.fetchone()
+    if not row:
+        cursor.close()
+        conn.close()
+        return jsonify({"error": "Image not found"}), 404
+
+    s3 = boto3.client(
+        "s3",
+        endpoint_url=os.getenv("MINIO_ENDPOINT", "http://minio:9000"),
+        aws_access_key_id=os.getenv("MINIO_ACCESS_KEY", "admin"),
+        aws_secret_access_key=os.getenv("MINIO_SECRET_KEY", "password123"),
+        config=Config(signature_version="s3v4"),
+    )
+    old_key = row["image_path"].replace("/stamp_media/", "silver/")
+    raw_bytes = s3.get_object(Bucket="stamps", Key=old_key)["Body"].read()
+    bgr = decode_mobile_image(raw_bytes)
+    rot_bgr = cv2.rotate(bgr, cv2.ROTATE_90_CLOCKWISE)
+
+    ok, buf = cv2.imencode(".jpg", rot_bgr, [int(cv2.IMWRITE_JPEG_QUALITY), 92])
+    new_bytes = buf.tobytes()
+    sha256_val = hashlib.sha256(new_bytes).hexdigest()
+    phash_val = compute_phash(rot_bgr)
+    new_filename = f"crop_{sha256_val[:10]}.jpg"
+    new_key = f"silver/crops/{new_filename}"
+    new_web_path = f"/stamp_media/crops/{new_filename}"
+
+    s3.put_object(Bucket="stamps", Key=new_key, Body=new_bytes, ContentType="image/jpeg")
+    cursor.execute(
+        "UPDATE stamp_images SET image_path=%s, sha256_hash=%s, perceptual_hash=%s WHERE image_id=%s",
+        (new_web_path, sha256_val, phash_val, row["image_id"]),
+    )
+    conn.commit()
+    cursor.close()
+    conn.close()
+    return jsonify({"status": "rotated", "image_path": new_web_path})
