@@ -24,7 +24,7 @@ PAGE_DETECT_PROMPT = (
     "(read sideways/rotated stamps accurately; ignore Hindi/Malayalam/regional script, ignore 'INDIA' and 'POSTAGE').\n"
     "- year: 4-digit issue year printed on the stamp as an integer (1900-2027), or null if not printed.\n"
     "- value_inr: Face value in Rupees as a float (on Indian stamps: 500 paise = 5.0, 1000 = 10.0, 1500 = 15.0, 2000 = 20.0, 2500 = 25.0, 7500 = 75.0, 10000 = 100.0, 50 = 0.50; do NOT confuse '50 Years' or '200th Test' with face value; 0.0 if unreadable).\n"
-    "- item_type: 'First Day Cover (FDC)' if this is a full envelope cover, otherwise null."
+    "- item_type: 'First Day Cover (FDC)' if this is a full envelope cover, otherwise null.\n- rotate_cw_degrees: Clockwise rotation (0, 90, 180, or 270) needed to make this stamp upright so human portraits/scenes stand vertically and English text reads horizontally left-to-right (e.g. if a vertical stamp is placed horizontally with head/top on the left, return 90; if head/top is on the right, return 270; if already upright, return 0)."
 )
 
 def _encode_jpeg_b64(bgr_img, max_dim=1600) -> str:
@@ -151,7 +151,8 @@ def detect_and_analyze_page_ai(bgr_img, fallback_country="", fallback_value=0.0,
                 "value_inr": {"type": "NUMBER"},
                 "item_type": {"type": "STRING", "nullable": True},
             },
-            "required": ["box_2d", "country", "title", "year", "value_inr", "item_type"],
+            "rotate_cw_degrees": {"type": "INTEGER"},
+                "required": ["box_2d", "country", "title", "year", "value_inr", "item_type", "rotate_cw_degrees"],
         },
     }
 
@@ -185,6 +186,13 @@ def detect_and_analyze_page_ai(bgr_img, fallback_country="", fallback_value=0.0,
             continue
 
         crop_img = bgr_img[py1:py2, px1:px2]
+        rot_deg = int(det.get("rotate_cw_degrees") or 0) % 360
+        if rot_deg == 90:
+            crop_img = cv2.rotate(crop_img, cv2.ROTATE_90_CLOCKWISE)
+        elif rot_deg == 180:
+            crop_img = cv2.rotate(crop_img, cv2.ROTATE_180)
+        elif rot_deg == 270:
+            crop_img = cv2.rotate(crop_img, cv2.ROTATE_90_COUNTERCLOCKWISE)
         coords_str = f"x:{px1},y:{py1},w:{px2-px1},h:{py2-py1}"
         meta = _normalize_parsed_item(det, fallback_country, fallback_value, scan_mode)
         # Re-read high-resolution crop only if full-page scan missed tiny/rotated micro-text
