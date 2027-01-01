@@ -41,6 +41,7 @@ services:
       - MINIO_ENDPOINT=http://minio:9000
       - HF_HOME=/model_cache
       - YOLO_CONFIG_DIR=/model_cache
+      - GEMINI_API_KEY=${GEMINI_API_KEY}
     volumes:
       - ./model_cache:/model_cache
     depends_on:
@@ -60,6 +61,7 @@ services:
       - PYTHONPATH=/home/jovyan/src
       - HF_HOME=/model_cache
       - YOLO_CONFIG_DIR=/model_cache
+      - GEMINI_API_KEY=${GEMINI_API_KEY}
     volumes:
       - ./notebooks:/home/jovyan/work
       - ./src:/home/jovyan/src

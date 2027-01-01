@@ -1,142 +1,84 @@
+import base64
 import json
 import os
 import re
 import urllib.request
 from collections import Counter
 import cv2
-import numpy as np
-from rapidocr_onnxruntime import RapidOCR
 
-_OCR_ENGINE = RapidOCR()
-OLLAMA_HOST_BASE = "http://172.17.0.1" + ":11434/api/chat"
-OLLAMA_URL = os.getenv("OLLAMA_URL", OLLAMA_HOST_BASE)
-LLM_MODEL = os.getenv("LLM_MODEL", "qwen2.5:1.5b")
+GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "").strip()
+GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
+GEMINI_HOST = "https://generativelanguage." + "googleapis.com"
 
-SYSTEM_PROMPT = (
-    "You are an expert Indian philatelist cleaning noisy OCR strings from a postage stamp. "
-    "Return ONLY valid JSON with keys: country, title, item_type.\n"
-    "Rules for 'title':\n"
-    "1. Reconstruct the exact, full English commemorative subject, person's full name, monument, or theme in Title Case.\n"
-    "2. Fix OCR typos and missing spaces (e.g., 'Sachin Tendulkar:20duTestMatch' -> 'Sachin Tendulkar 200th Test Match', "
-    "'EMPLOYEES\\'STATEINSURANCECORPORATION' -> 'Employees\\' State Insurance Corporation', "
-    "'SHRINEBASILICAVALANKANNI' -> 'Shrine Basilica Velankanni').\n"
-    "3. Completely ignore Hindi/Devanagari transliteration gibberish (like 'HRGT', 'HIRGT', 'Dalle', 'VIONI', 'HTEC') and ignore 'INDIA' / 'POSTAGE'.\n"
-    "4. Never invent a title not supported by the raw OCR strings; if no subject text exists, return empty string \"\"."
+PROMPT = (
+    "You are an expert philatelist cataloging a cropped postage stamp image. "
+    "Examine the image carefully (even if sideways or rotated 90/180/270 degrees) and return strict JSON with:\n"
+    "- country: Full English country name (e.g., 'India', 'United Kingdom', 'USA', 'Japan').\n"
+    "- title: Exact English commemorative subject, person's full name, monument, or organization printed on the stamp in Title Case "
+    "(ignore Hindi/Malayalam/regional script, ignore 'INDIA' and 'POSTAGE'; if only an illustration with no English title, give a concise 2-4 word description).\n"
+    "- year: 4-digit issue year printed on the stamp as an integer (1900-2027), or null if not printed.\n"
+    "- value_inr: Face value in Rupees as a float (on Indian stamps: 500 paise = 5.0, 1000 = 10.0, 1500 = 15.0, 2000 = 20.0, 2500 = 25.0, 10000 = 100.0, 50 = 0.50; do NOT confuse '50 Years' or '200th Test' with face value; 0.0 if unreadable).\n"
+    "- item_type: 'First Day Cover (FDC)' if this is a full envelope cover, otherwise null."
 )
 
-def _extract_lines(bgr_img, min_conf=0.45):
-    try:
-        result, _ = _OCR_ENGINE(bgr_img)
-    except Exception:
-        return []
-    return [str(x[1]).strip() for x in (result or []) if float(x[2]) >= min_conf and len(str(x[1]).strip()) >= 1]
-
-def _enhance_strip(bgr_crop, scale=1.7):
-    h, w = bgr_crop.shape[:2]
-    up = cv2.resize(bgr_crop, (int(w * scale), int(h * scale)), interpolation=cv2.INTER_CUBIC)
-    lab = cv2.cvtColor(up, cv2.COLOR_BGR2LAB)
-    l, a, b = cv2.split(lab)
-    l = cv2.createCLAHE(clipLimit=2.2, tileGridSize=(8, 8)).apply(l)
-    return cv2.cvtColor(cv2.merge((l, a, b)), cv2.COLOR_LAB2BGR)
-
-def _gather_multiview_ocr(bgr_img, scan_mode="stamp_page"):
-    lines_0 = _extract_lines(bgr_img, 0.45)
-    if scan_mode == "fdc_page":
-        return lines_0, lines_0
-
+def _encode_jpeg_b64(bgr_img, max_dim=768) -> str:
     h, w = bgr_img.shape[:2]
-    all_lines = list(lines_0)
-
-    if h > 60 and w > 60:
-        tb = np.vstack([bgr_img[:int(h * 0.30), :], bgr_img[int(h * 0.70):h, :]])
-        all_lines.extend(_extract_lines(_enhance_strip(tb, 1.7), 0.45))
-
-        lcw = cv2.rotate(bgr_img[:, :int(w * 0.25)], cv2.ROTATE_90_CLOCKWISE)
-        rccw = cv2.rotate(bgr_img[:, int(w * 0.75):w], cv2.ROTATE_90_COUNTERCLOCKWISE)
-        mw = min(lcw.shape[1], rccw.shape[1])
-        sides = np.vstack([lcw[:, :mw], rccw[:, :mw]])
-        all_lines.extend(_extract_lines(_enhance_strip(sides, 1.8), 0.40))
-
-    if sum(c.isalpha() for t in all_lines for c in t) < 8:
-        all_lines.extend(_extract_lines(cv2.rotate(bgr_img, cv2.ROTATE_90_CLOCKWISE), 0.45))
-        all_lines.extend(_extract_lines(cv2.rotate(bgr_img, cv2.ROTATE_90_COUNTERCLOCKWISE), 0.45))
-
-    dedup = []
-    for t in all_lines:
-        if t not in dedup:
-            dedup.append(t)
-    return dedup, lines_0
-
-def _extract_deterministic_numbers(raw_lines, fallback_value=0.0):
-    upper_full = re.sub(r"[^A-Z0-9₹./\-\n ]+", " ", "\n".join(raw_lines).upper())
-    upper_full = re.sub(r"(\d)([A-Z])", r"\1 \2", upper_full)
-    upper_full = re.sub(r"([A-Z])(\d)", r"\1 \2", upper_full)
-    upper_full = re.sub(r"\b20\s*(?:0|D|U|TH)+\s*TEST\b", "200TH TEST", upper_full)
-
-    # 1. Issue Year (exclude '2000' paise denomination so 2000 -> ₹20 never becomes Year 2000)
-    yr_norm = re.sub(r"(?<=\d)[OQ](?=\d)", "0", upper_full)
-    yr_norm = re.sub(r"(?<=\d)[IL](?=\d)", "1", yr_norm)
-    date_match = re.search(r"\b(\d{2})[./-](\d{2})[./-](19[4-9]\d|20[0-1]\d|202[0-7])\b", yr_norm)
-    postmark_date = f"{date_match.group(3)}-{date_match.group(2)}-{date_match.group(1)}" if date_match else None
-    all_years = [int(y) for y in re.findall(r"(?<!\d)(19[4-9]\d|200[1-9]|20[1-2]\d)(?!\d)", yr_norm) if int(y) <= 2027]
-    issue_year = int(date_match.group(3)) if date_match else (max(all_years) if all_years else None)
-
-    # 2. Denomination / Value (INR)
-    det_val = float(fallback_value) if fallback_value and float(fallback_value) > 0 else 0.0
-    if det_val == 0.0:
-        denom_txt = re.sub(r"\b\d{2,3}\s*(?:YEARS?|BIRTH|ANNIVERSARY|TH\s+TEST|TEST)\b", "", upper_full)
-        denom_txt = re.sub(r"\b(?:19\d{2}|200[1-9]|20[1-2]\d)\b", "", denom_txt)
-        num_norm = re.sub(r"(?<=\d)[OQ](?=\d)", "0", denom_txt)
-        num_norm = re.sub(r"(?<=\d)[OQ]\b", "0", num_norm)
-        num_norm = re.sub(r"\bS(?=00\b)", "5", num_norm)
-        if "YEAR" in upper_full:
-            num_norm = re.sub(r"\b(50|100|150)\b", "", num_norm)
-
-        dec_match = re.search(r"(?:₹|RS\.?)\s*(\d+)(?:[.,](\d{1,2}))?", num_norm)
-        paise_int = re.search(r"\b(100\s*00|75\s*00|50\s*00|25\s*00|20\s*00|15\s*00|10\s*00|5\s*00|4\s*00|3\s*00|2\s*00|1\s*00|50|25|20|15)\b", num_norm)
-        small_int = re.search(r"\b([2-9]|[1-4]\d)\b", num_norm)
-
-        if "ONE RUPEE" in num_norm:
-            det_val = 1.0
-        elif dec_match:
-            det_val = float(f"{dec_match.group(1)}.{dec_match.group(2) or '00'}")
-        elif paise_int:
-            det_val = round(int(re.sub(r"\s+", "", paise_int.group(1))) / 100.0, 2)
-        elif small_int and int(small_int.group(1)) in {2, 3, 4, 5, 10, 15, 20, 25, 50}:
-            v = int(small_int.group(1))
-            det_val = round(v / 100.0, 2) if v in {15, 20, 25, 50} else float(v)
-
-    return det_val, issue_year, postmark_date
+    if max(h, w) > max_dim:
+        scale = max_dim / float(max(h, w))
+        bgr_img = cv2.resize(bgr_img, (int(w * scale), int(h * scale)), interpolation=cv2.INTER_AREA)
+    ok, buf = cv2.imencode(".jpg", bgr_img, [int(cv2.IMWRITE_JPEG_QUALITY), 90])
+    return base64.b64encode(buf.tobytes()).decode("ascii") if ok else ""
 
 def analyze_stamp_ocr(bgr_img, fallback_country="", fallback_value=0.0, scan_mode="stamp_page"):
-    raw_lines, _ = _gather_multiview_ocr(bgr_img, scan_mode=scan_mode)
-    det_val, issue_year, postmark_date = _extract_deterministic_numbers(raw_lines, fallback_value=fallback_value)
-
+    api_key = os.getenv("GEMINI_API_KEY", GEMINI_API_KEY).strip()
     det_country = fallback_country.strip() if fallback_country and fallback_country.strip() else "Unknown"
+    det_val = float(fallback_value) if fallback_value and float(fallback_value) > 0 else 0.0
+    issue_year = None
     ocr_title = ""
-    detected_item_type = "First Day Cover (FDC)" if (scan_mode == "fdc_page" or "FIRST DAY COVER" in " ".join(raw_lines).upper()) else None
+    detected_item_type = "First Day Cover (FDC)" if scan_mode == "fdc_page" else None
 
-    if raw_lines:
+    if not api_key:
+        print("[Gemini Warning] GEMINI_API_KEY is not set!", flush=True)
+    else:
+        b64_img = _encode_jpeg_b64(bgr_img, max_dim=1024 if scan_mode == "fdc_page" else 768)
+        model_id = os.getenv("GEMINI_MODEL", GEMINI_MODEL).replace("models/", "").strip()
+        endpoint = f"{GEMINI_HOST}/v1beta/models/{model_id}:generateContent?key={api_key}"
         payload = {
-            "model": LLM_MODEL,
-            "stream": False,
-            "format": "json",
-            "options": {"temperature": 0.0, "num_predict": 90},
-            "messages": [
-                {"role": "system", "content": SYSTEM_PROMPT},
-                {"role": "user", "content": f"Raw OCR strings: {json.dumps(raw_lines)}"},
+            "contents": [
+                {
+                    "parts": [
+                        {"text": PROMPT},
+                        {"inline_data": {"mime_type": "image/jpeg", "data": b64_img}},
+                    ]
+                }
             ],
+            "generationConfig": {
+                "temperature": 0.0,
+                "responseMimeType": "application/json",
+                "responseSchema": {
+                    "type": "OBJECT",
+                    "properties": {
+                        "country": {"type": "STRING"},
+                        "title": {"type": "STRING"},
+                        "year": {"type": "INTEGER", "nullable": True},
+                        "value_inr": {"type": "NUMBER"},
+                        "item_type": {"type": "STRING", "nullable": True},
+                    },
+                    "required": ["country", "title", "year", "value_inr", "item_type"],
+                },
+            },
         }
         try:
             req = urllib.request.Request(
-                OLLAMA_URL,
+                endpoint,
                 data=json.dumps(payload).encode("utf-8"),
                 headers={"Content-Type": "application/json"},
                 method="POST",
             )
-            with urllib.request.urlopen(req, timeout=25) as resp:
+            with urllib.request.urlopen(req, timeout=30) as resp:
                 raw = json.loads(resp.read().decode("utf-8"))
-            parsed = json.loads(raw.get("message", {}).get("content", "{}"))
+            text_out = raw["candidates"][0]["content"]["parts"][0]["text"]
+            parsed = json.loads(text_out)
 
             if det_country == "Unknown" and parsed.get("country"):
                 c_str = str(parsed["country"]).strip()
@@ -145,18 +87,27 @@ def analyze_stamp_ocr(bgr_img, fallback_country="", fallback_value=0.0, scan_mod
 
             if parsed.get("title"):
                 t_str = re.sub(r"\s+", " ", str(parsed["title"])).strip()
-                if t_str and sum(c.isalpha() for c in t_str) >= 3 and t_str.lower() not in {"unknown", "none", "null", "commemorative stamp", "india commemorative stamp"}:
+                if t_str and sum(c.isalpha() for c in t_str) >= 3 and t_str.lower() not in {"unknown", "none", "null", "commemorative stamp"}:
                     ocr_title = t_str
+
+            if parsed.get("year") is not None:
+                yr = int(parsed["year"])
+                if 1900 <= yr <= 2027:
+                    issue_year = yr
+
+            if det_val == 0.0 and parsed.get("value_inr") is not None:
+                v = float(parsed["value_inr"])
+                if v in {100, 200, 300, 400, 500, 1000, 1500, 2000, 2500, 5000, 7500, 10000}:
+                    v = round(v / 100.0, 2)
+                if 0 < v <= 500:
+                    det_val = round(v, 2)
 
             if not detected_item_type and parsed.get("item_type"):
                 if "first day" in str(parsed["item_type"]).lower() or "fdc" in str(parsed["item_type"]).lower():
                     detected_item_type = "First Day Cover (FDC)"
         except Exception as exc:
-            print(f"[LLM Warning] Ollama fallback: {exc}", flush=True)
-
-    joined_up = " ".join(raw_lines).upper()
-    if det_country == "Unknown" and ("INDIA" in joined_up or "NDIA" in joined_up or det_val > 0):
-        det_country = "India"
+            err_body = exc.read().decode() if hasattr(exc, "read") else ""
+            print(f"[Gemini Vision Error] {exc} | {err_body}", flush=True)
 
     denom_str = f"₹{det_val:g}" if det_val > 0 else ""
     if not ocr_title:
@@ -177,7 +128,7 @@ def analyze_stamp_ocr(bgr_img, fallback_country="", fallback_value=0.0, scan_mod
         "title": ocr_title,
         "item_type": detected_item_type,
         "cancel_status": detected_cancel,
-        "postmark_date": postmark_date,
+        "postmark_date": None,
         "postmark_office": None,
     }
 

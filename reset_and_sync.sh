@@ -17,7 +17,7 @@ docker cp "$PROJECT_DIR/web/stamps.html" stamp-web:/usr/share/nginx/html/stamps.
 docker cp "$PROJECT_DIR/web/stamps.js" stamp-web:/usr/share/nginx/html/stamps.js
 
 echo "=== [2/4] Clearing all objects from MinIO 'stamps' bucket ==="
-docker exec stamp-spark python3 -c "
+docker exec stamp-web python3 -c "
 import boto3
 from botocore.client import Config
 s3 = boto3.client(
