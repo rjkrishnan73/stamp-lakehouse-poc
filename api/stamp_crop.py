@@ -102,7 +102,7 @@ def detect_and_crop_items(bgr_img, scan_mode="stamp_page"):
 
     page_area = float(w_img * h_img)
     min_area_ratio = 0.06 if scan_mode == "fdc_page" else 0.008
-    max_area_ratio = 0.48 if scan_mode == "fdc_page" else 0.14
+    max_area_ratio = 0.48 if scan_mode == "fdc_page" else 0.22
 
     raw_boxes = []
     if results and results[0].boxes is not None:
@@ -113,7 +113,7 @@ def detect_and_crop_items(bgr_img, scan_mode="stamp_page"):
             aspect = bw / float(bh) if bh > 0 else 0
             touches_edge = (x1 <= 3 or y1 <= 3 or x2 >= w_img - 3 or y2 >= h_img - 3)
             if not touches_edge and (page_area * min_area_ratio <= area <= page_area * max_area_ratio):
-                if 0.42 <= aspect <= 2.45 and bw >= w_img * 0.06 and bh >= h_img * 0.06:
+                if 0.35 <= aspect <= 2.85 and bw >= w_img * 0.06 and bh >= h_img * 0.06:
                     raw_boxes.append((x1, y1, bw, bh))
 
     clean_boxes = _nms_and_containment_filter(raw_boxes, iou_thresh=0.30)
@@ -122,8 +122,8 @@ def detect_and_crop_items(bgr_img, scan_mode="stamp_page"):
 
     crops = []
     for (bx, by, bw, bh) in clean_boxes:
-        pad_x = int(bw * 0.03)
-        pad_y = int(bh * 0.03)
+        pad_x = max(14, int(bw * 0.09))
+        pad_y = max(14, int(bh * 0.09))
         px1 = max(0, bx - pad_x)
         py1 = max(0, by - pad_y)
         px2 = min(w_img, bx + bw + pad_x)
