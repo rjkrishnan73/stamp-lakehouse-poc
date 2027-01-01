@@ -109,8 +109,14 @@ def upload_page():
     results, skipped_count = [], 0
     for item in prepared:
         cursor.execute(
-            "SELECT COUNT(*) FROM stamp_images WHERE BIT_COUNT(CONV(perceptual_hash, 16, 10) ^ CONV(%s, 16, 10)) <= 10",
-            (item["phash"],),
+            """SELECT COUNT(*) FROM stamp_images sim
+               JOIN stamp_copies sc ON sim.copy_id = sc.copy_id
+               JOIN stamp_issues si ON sc.issue_id = si.issue_id
+               WHERE BIT_COUNT(CONV(sim.perceptual_hash, 16, 10) ^ CONV(%s, 16, 10)) <= 3
+                  OR (BIT_COUNT(CONV(sim.perceptual_hash, 16, 10) ^ CONV(%s, 16, 10)) <= 7
+                      AND LOWER(si.title) = LOWER(%s)
+                      AND ABS(COALESCE(si.base_value_inr, 0) - %s) < 0.01)""",
+            (item["phash"], item["phash"], item["title"], item["value"]),
         )
         existing_matches = cursor.fetchone()[0]
         if skip_duplicates and existing_matches > 0:
