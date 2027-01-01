@@ -15,7 +15,7 @@ _CALL_COUNTER = 0
 
 PAGE_DETECT_PROMPT = (
     "You are an expert philatelist digitizing a full album page of postage stamps (or First Day Cover). "
-    "Detect EVERY individual postage stamp on this page (do NOT split a single wide/se-tenant stamp like 'Parliament Complex' into two halves, "
+    "Detect EVERY individual postage stamp on this page (do NOT split a single wide/se-tenant stamp into two halves, "
     "and do NOT merge two separate stamps sitting side-by-side into one box). "
     "For each stamp, return its exact outer perforated bounding box and metadata sorted top-to-bottom, left-to-right:\n"
     "- box_2d: [ymin, xmin, ymax, xmax] normalized 0-1000 integers tightly framing all 4 perforated edges of the stamp.\n"
@@ -203,6 +203,45 @@ def detect_and_analyze_page_ai(bgr_img, fallback_country="", fallback_value=0.0,
 
     row_band = max(1, int(h_img * 0.09))
     outputs.sort(key=lambda item: (int(item[1].split(",")[1].split(":")[1]) // row_band, int(item[1].split(",")[0].split(":")[1])))
+
+    # High-resolution (640px) re-read ONLY for set/joint-issue stamps so tiny vertical margin text (Indian vs African Rhinoceros, Istana) is read at 3x resolution
+    title_counts = Counter(m["title"] for _, _, m in outputs)
+    set_indices = [
+        idx for idx, (_, _, m) in enumerate(outputs)
+        if len(outputs) > 1 and (" - " in m["title"] or "joint issue" in m["title"].lower() or title_counts[m["title"]] > 1)
+    ]
+    if set_indices:
+        hi_schema = {
+            "type": "ARRAY",
+            "items": {
+                "type": "OBJECT",
+                "properties": {
+                    "index": {"type": "INTEGER"},
+                    "title": {"type": "STRING"},
+                },
+                "required": ["index", "title"],
+            },
+        }
+        hi_parts = [{
+            "text": (
+                "Read each high-resolution cropped stamp carefully (especially rotated vertical margin text and top/bottom corner labels). "
+                "Return JSON array [{index, title}] in Title Case combining '<Series/Event Header> - <Exact Vertical/Corner Subject>' "
+                "(e.g. distinguish 'Indian Rhinoceros' vs 'African Rhinoceros', or read corner labels like 'Istana' vs 'Rashtrapati Bhavan' verbatim; translate Hindi/foreign subjects to English if no English subject exists)."
+            )
+        }]
+        for sub_i, orig_idx in enumerate(set_indices, 1):
+            hi_parts.append({"text": f"Stamp {sub_i} (current draft: {outputs[orig_idx][2]['title']}):"})
+            hi_parts.append({"inline_data": {"mime_type": "image/jpeg", "data": _encode_jpeg_b64(outputs[orig_idx][0], max_dim=640)}})
+        hi_res = _post_gemini_json(hi_parts, hi_schema, api_key, timeout_s=45)
+        if isinstance(hi_res, list):
+            for item in hi_res:
+                if isinstance(item, dict) and "index" in item and item.get("title"):
+                    sub_i = int(item["index"]) - 1
+                    if 0 <= sub_i < len(set_indices):
+                        clean_t = re.sub(r"\s+", " ", str(item["title"])).strip()
+                        if len(clean_t) >= 4:
+                            outputs[set_indices[sub_i]][2]["title"] = clean_t
+
     return outputs
 
 def analyze_stamp_ocr(bgr_img, fallback_country="", fallback_value=0.0, scan_mode="stamp_page"):
