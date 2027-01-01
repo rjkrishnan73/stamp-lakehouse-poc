@@ -125,6 +125,7 @@ async function loadAllStamps() {
       <td><input type="number" id="v_${r.copy_id}" value="${r.value_inr}" style="width:75px;"></td>
       <td>
         <button class="btn-sm" onclick="saveRow(${r.copy_id})">Save</button>
+        <button class="btn-sm" style="background:#475569;" title="Rotate 90° Clockwise" onclick="rotateRow(${r.copy_id})">↻</button>
         <button class="btn-sm btn-del" onclick="deleteRow(${r.copy_id})">Del</button>
       </td>
     </tr>`).join('')}</tbody></table>`;
@@ -209,4 +210,14 @@ async function bulkApply() {
   });
   loadStats();
   loadAllStamps();
+}
+
+
+async function rotateRow(copyId) {
+  const res = await fetch(`/stamp-api/rotate/${copyId}`, { method: 'POST' });
+  if (res.ok) {
+    loadAllStamps();
+  } else {
+    alert("Rotate failed");
+  }
 }
