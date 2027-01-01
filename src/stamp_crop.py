@@ -5,14 +5,12 @@ import tempfile
 import cv2
 import mysql.connector
 import numpy as np
-import open_clip
-import torch
+from sentence_transformers import SentenceTransformer
 from PIL import Image, ImageOps
 from ultralytics import FastSAM
 
 _SAM_MODEL = None
 _CLIP_MODEL = None
-_CLIP_PREPROCESS = None
 
 def _get_sam():
     global _SAM_MODEL
@@ -22,16 +20,11 @@ def _get_sam():
     return _SAM_MODEL
 
 def _get_clip():
-    global _CLIP_MODEL, _CLIP_PREPROCESS
+    global _CLIP_MODEL
     if _CLIP_MODEL is None:
         os.makedirs("/model_cache", exist_ok=True)
-        model, _, preprocess = open_clip.create_model_and_transforms(
-            "ViT-B-32", pretrained="openai", cache_dir="/model_cache"
-        )
-        model.eval()
-        _CLIP_MODEL = model
-        _CLIP_PREPROCESS = preprocess
-    return _CLIP_MODEL, _CLIP_PREPROCESS
+        _CLIP_MODEL = SentenceTransformer("clip-ViT-B-32", cache_folder="/model_cache")
+    return _CLIP_MODEL
 
 def get_db():
     return mysql.connector.connect(
@@ -62,13 +55,10 @@ def decode_mobile_image(raw_bytes: bytes):
     return bgr
 
 def compute_visual_embedding(bgr_img) -> np.ndarray:
-    model, preprocess = _get_clip()
     rgb = cv2.cvtColor(bgr_img, cv2.COLOR_BGR2RGB)
-    tensor = preprocess(Image.fromarray(rgb)).unsqueeze(0)
-    with torch.no_grad():
-        feat = model.encode_image(tensor)
-        feat = feat / feat.norm(dim=-1, keepdim=True)
-    return feat.squeeze(0).cpu().numpy().astype(np.float32)
+    pil_img = Image.fromarray(rgb)
+    emb = _get_clip().encode(pil_img, normalize_embeddings=True)
+    return np.asarray(emb, dtype=np.float32)
 
 def compute_phash(bgr_img) -> str:
     emb = compute_visual_embedding(bgr_img)
