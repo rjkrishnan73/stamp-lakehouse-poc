@@ -35,42 +35,46 @@ if os.path.exists("/usr/share/dict/words"):
                     DICT_LIST_5PLUS.append(w)
 
 DICT_WORDS.update({
-    "INSTITUTE", "DEFENCE", "STUDIES", "ANALYSES", "RASHTRAPATI", "BHAVAN", "SINGAPORE",
-    "PATNA", "HIGH", "COURT", "MAHANT", "AVAIDYANATH", "AZHAGUMUTHU", "KONE",
-    "GURAJADA", "VENKATA", "APPARAO", "OFFICERS", "TRAINING", "ACADEMY", "CHENNAI",
-    "JOOMDEV", "TIMES", "COUNCIL", "CHURCHES", "VIGILANCE", "COMMISSION", "PEDIATRICS",
-    "CENTRAL", "BUREAU", "INVESTIGATION", "MALAYALA", "MANORAMA", "GOVIND", "BALLABH",
-    "PANT", "HOSPITAL", "SHIVRAM", "HARI", "RAJGURU", "BHAKRA", "DAM", "SHRINE",
-    "BASILICA", "VELANKANNI", "VALANKANNI", "MUMBAI", "GPO", "AGRA", "HPO", "NALWA", "NAGALAND",
-    "JAGJIT", "BAHADUR", "BABU", "BANARSI", "DAS", "SWAMI", "VIVEKANANDA", "PARA",
-    "SPECIAL", "FORCES", "FOREIGN", "TRADE", "SATHYA", "SAI", "BABA", "CHARKHA",
-    "BARDOLI", "TURBAN", "MITHILA", "PUNERI", "HARYANVI", "GUJARATI", "RAJASTHANI",
-    "MYSORE", "PETA", "KARAKUL", "CAP", "DASTAR", "SHIMLA", "GAIETY", "THEATRE",
-    "COMPLEX", "SHANKARA", "GANDHARVA", "KUMAR", "PATTAMMAL", "SLOVENIA", "BETI",
-    "BACHAO", "PADHAO", "ZOOLOGICAL", "SURVEY", "CHILDRENS", "CHILDREN", "DAY",
-    "DIAMOND", "JUBILEE", "CBI", "PURSUIT", "EXCELLENCE", "PLATINUM", "GAUHATI",
-    "DURGA", "PRASAD", "CHAUDHARY", "RAMGOPAL", "MAHESHWARI", "SHYAMA", "CHARAN",
-    "SHUKLA", "MOTILAL", "NEHRU", "NARAYANA", "SHIVARATRI", "SHIVAYOGI", "KADADI",
-    "EMPLOYEES", "CORPORATION", "INSURANCE", "PROTECTION", "CONSUMER", "ACT",
-    "CENTENARY", "AVIATION", "CIVIL", "AIRBORNE", "WARNING", "CONTROL", "SYSTEM",
-    "INTERNATIONAL", "CENTRE", "FESTIVAL", "LIGHTS", "DIWALI", "DEEPAVALI", "ISRAEL",
-    "JOINT", "ISSUE", "SHEKHAWATI", "PAINTING", "WARLI", "DARGAH", "SHARIF", "AJMER",
-    "URS", "INDO", "TIBETAN", "BORDER", "POLICE", "FORCE", "PURAN", "CHANDRA",
-    "GUPTA", "GODIJI", "TEMPLE", "THANJAVUR", "TELUGU", "COLLEGE", "ALLEPPEY",
-    "LIGHTHOUSE", "MAHABALIPURAM", "ARMED", "MEDICAL", "PUNE", "ALAGAPPA",
-    "CHETTIAR", "MARAIMALAI", "ADIGAL", "SAMRAT", "ASHOKA", "KOTTAYAM", "SEMINARY",
-    "SWACHH", "BHARAT", "BURMAN", "MANOHAR", "BHAI", "PATEL", "BIMAL", "ROY",
-    "RITWIK", "GHATAK", "BUDDHA", "VASWANI", "DADA", "BIRENDER", "SINGH", "RAO",
-    "MOHAN", "RAJA", "RAM", "UTTAR", "PRADESH", "MANN", "BAAT", "MILLETS"
+    "CHAMPARAN", "SATYAGRAHA", "ADIKAVI", "NANNAYA", "BHISHAM", "SAHNI", "NILGIRI",
+    "WOOD", "PIGEON", "VULNERABLE", "BIRDS", "TRAM", "BUS", "FORD", "AUSTIN",
+    "DOUBLE", "DECKER", "BOUTCHA", "PALANQUIN", "COFFEE", "LITTI", "CHOKHA",
+    "CHHOLE", "BHATURE", "TIRUPATI", "LADDOO", "MOTICHUR", "SANDESH", "DAL", "BATI",
+    "CHHAPPAN", "BHOG", "INSTITUTE", "DEFENCE", "STUDIES", "ANALYSES", "RASHTRAPATI",
+    "BHAVAN", "SINGAPORE", "PATNA", "HIGH", "COURT", "MAHANT", "AVAIDYANATH",
+    "AZHAGUMUTHU", "KONE", "GURAJADA", "VENKATA", "APPARAO", "OFFICERS", "TRAINING",
+    "ACADEMY", "CHENNAI", "TIMES", "COUNCIL", "CHURCHES", "VIGILANCE", "COMMISSION",
+    "PEDIATRICS", "CENTRAL", "BUREAU", "INVESTIGATION", "MALAYALA", "MANORAMA",
+    "GOVIND", "BALLABH", "PANT", "HOSPITAL", "SHIVRAM", "HARI", "RAJGURU", "BHAKRA",
+    "DAM", "SHRINE", "BASILICA", "VELANKANNI", "VALANKANNI", "MUMBAI", "GPO", "AGRA",
+    "HPO", "NALWA", "NAGALAND", "JAGJIT", "BAHADUR", "BABU", "BANARSI", "DAS",
+    "SWAMI", "VIVEKANANDA", "PARA", "SPECIAL", "FORCES", "FOREIGN", "TRADE", "SATHYA",
+    "SAI", "BABA", "CHARKHA", "BARDOLI", "TURBAN", "MITHILA", "PUNERI", "HARYANVI",
+    "GUJARATI", "RAJASTHANI", "MYSORE", "PETA", "KARAKUL", "CAP", "DASTAR", "SHIMLA",
+    "GAIETY", "THEATRE", "COMPLEX", "SHANKARA", "GANDHARVA", "KUMAR", "PATTAMMAL",
+    "SLOVENIA", "BETI", "BACHAO", "PADHAO", "ZOOLOGICAL", "SURVEY", "CHILDRENS",
+    "CHILDREN", "DAY", "DIAMOND", "JUBILEE", "CBI", "PURSUIT", "EXCELLENCE",
+    "PLATINUM", "GAUHATI", "DURGA", "PRASAD", "CHAUDHARY", "RAMGOPAL", "MAHESHWARI",
+    "SHYAMA", "CHARAN", "SHUKLA", "MOTILAL", "NEHRU", "NARAYANA", "SHIVARATRI",
+    "SHIVAYOGI", "KADADI", "EMPLOYEES", "CORPORATION", "INSURANCE", "PROTECTION",
+    "CONSUMER", "ACT", "CENTENARY", "AVIATION", "CIVIL", "AIRBORNE", "WARNING",
+    "CONTROL", "SYSTEM", "INTERNATIONAL", "CENTRE", "FESTIVAL", "LIGHTS", "DIWALI",
+    "DEEPAVALI", "ISRAEL", "JOINT", "ISSUE", "SHEKHAWATI", "PAINTING", "WARLI",
+    "DARGAH", "SHARIF", "AJMER", "URS", "INDO", "TIBETAN", "BORDER", "POLICE",
+    "FORCE", "PURAN", "CHANDRA", "GUPTA", "GODIJI", "TEMPLE", "THANJAVUR", "TELUGU",
+    "COLLEGE", "ALLEPPEY", "LIGHTHOUSE", "MAHABALIPURAM", "ARMED", "MEDICAL", "PUNE",
+    "ALAGAPPA", "CHETTIAR", "MARAIMALAI", "ADIGAL", "SAMRAT", "ASHOKA", "KOTTAYAM",
+    "SEMINARY", "SWACHH", "BHARAT", "BURMAN", "MANOHAR", "BHAI", "PATEL", "BIMAL",
+    "ROY", "RITWIK", "GHATAK", "BUDDHA", "VASWANI", "DADA", "BIRENDER", "SINGH",
+    "RAO", "MOHAN", "RAJA", "RAM", "UTTAR", "PRADESH", "MANN", "BAAT", "MILLETS"
 })
 
 DICT_WORDS -= {
-    "DALLE", "SIDS", "SID", "SAT", "ATS", "PELLE", "DALE", "HIRCI", "UGH", "TS",
-    "HIV", "TCIT", "GMGIDRUI", "SHARI", "VIONI", "NBA", "NAI", "IKF", "EDDA",
-    "RIG", "TEIGR", "GIRHIGTH", "EIG", "STANA", "HEINE", "RH"
+    "DALLE", "DELLE", "SIDS", "SID", "SAT", "ATS", "PELLE", "DALE", "HIRCI", "UGH",
+    "TS", "HIV", "TCIT", "GMGIDRUI", "SHARI", "VIONI", "NBA", "NAI", "IKF", "EDDA",
+    "RIG", "TEIGR", "GIRHIGTH", "EIG", "STANA", "HEINE", "RH", "YA", "LAO"
 }
 
-GLUE_3 = {"FOR", "AND", "THE", "GPO", "HPO", "SAI", "DAS", "RAO", "RAM", "ACT", "CAP", "DAM", "CBI"}
+GLUE_3 = {"FOR", "AND", "THE", "GPO", "HPO", "SAI", "DAS", "RAO", "RAM", "ACT", "CAP", "DAM", "CBI", "BUS", "DAL"}
 
 def _is_garbled_script(word):
     up = word.upper()
@@ -114,6 +118,12 @@ def _dynamic_normalize_phrase(raw_text, upper_context=""):
     t = re.sub(r"(\d)([A-Za-z])", r"\1 \2", t)
     t = re.sub(r"([A-Za-z])(\d)", r"\1 \2", t)
 
+    # Preserve model/issue years attached to vehicle/event titles (e.g., FORD 1938, AUSTIN 1926)
+    yr_suffix = ""
+    m_yr = re.search(r"\b(19[0-9]\d|20[0-2]\d)\b", t)
+    if m_yr and re.search(r"[A-Za-z]{3,}", t):
+        yr_suffix = f" {m_yr.group(1)}"
+
     raw_tokens = []
     for tok in re.findall(r"[A-Za-z']+", t):
         core = tok.strip("'")
@@ -147,16 +157,17 @@ def _dynamic_normalize_phrase(raw_text, upper_context=""):
         if len(up) >= 2:
             clean_tokens.append(up.title() + ("'" if tok.endswith("'") else ""))
 
-    # Trim leading non-dictionary Hindi transliteration tokens before the first valid DICT_WORDS word
     valid_anchors = [i for i, tk in enumerate(clean_tokens) if tk.strip("'").upper() in DICT_WORDS and (len(tk.strip("'")) >= 4 or tk.strip("'").upper() in GLUE_3)]
     if valid_anchors and valid_anchors[0] > 0:
         clean_tokens = clean_tokens[valid_anchors[0]:]
 
-    # Trim trailing 1-2 word Hindi transliteration noise after a valid multi-word English title
     while len(clean_tokens) >= 3 and clean_tokens[-1].strip("'").upper() not in DICT_WORDS and len(clean_tokens[-1].strip("'")) <= 6:
         clean_tokens.pop()
 
-    return " ".join(clean_tokens)
+    res = " ".join(clean_tokens)
+    if res and yr_suffix and yr_suffix.strip() not in res:
+        res = res + yr_suffix
+    return res
 
 def _extract_neural_lines(bgr_img, min_conf=0.50):
     try:
@@ -180,7 +191,7 @@ def _find_best_upright_crop(bgr_img):
     up_0 = " ".join(t.upper() for t, _ in lines_0)
     hits_0 = sum(1 for tk in re.findall(r"[A-Z]{3,}", up_0) if tk in DICT_WORDS)
     has_country_or_year_0 = bool(re.search(r"(?:INDIA|BHARAT|POSTAGE|PAISE|\b19[4-9]\d\b|\b20[0-1]\d\b|\b202[0-7]\b)", up_0))
-    if hits_0 >= 2 or (hits_0 >= 1 and has_country_or_year_0):
+    if hits_0 >= 2 or (hits_0 >= 1 and has_country_or_year_0) or (has_country_or_year_0 and len(lines_0) >= 3):
         return bgr_img, lines_0, lines_0
 
     rotations = [
@@ -234,25 +245,24 @@ def analyze_stamp_ocr(bgr_img, fallback_country="", fallback_value=0.0, scan_mod
     if det_country == "Unknown":
         for t in raw_texts:
             alpha = re.sub(r"[^A-Z]", "", t.upper())
-            if len(alpha) >= 4:
-                m = process.extractOne(alpha, list(COUNTRIES.keys()), scorer=fuzz.partial_ratio)
-                if m and m[1] >= 85 and len(alpha) <= len(m[0]) + 4:
+            if len(alpha) >= 5:
+                m = process.extractOne(alpha, list(COUNTRIES.keys()), scorer=fuzz.ratio)
+                if m and m[1] >= 88:
                     det_country = COUNTRIES[m[0]]
                     break
 
-    # Strip anniversary/span phrases ("50 YEARS", "150 BIRTH", "1963-2023") before matching currency digits
     denom_txt = re.sub(r"\b\d{2,3}\s*(?:YEARS?|BIRTH|ANNIVERSARY)\b", "", upper_full)
     denom_txt = re.sub(r"\b(?:19|20)\d{2}\b", "", denom_txt)
     num_norm = re.sub(r"(?<=\d)[OQ](?=\d)", "0", denom_txt)
     num_norm = re.sub(r"(?<=\d)[OQ]\b", "0", num_norm)
     num_norm = re.sub(r"\bS(?=00\b)", "5", num_norm)
     num_norm = re.sub(r"(?<=\d)[IL](?=\d)", "1", num_norm)
+    if "YEAR" in upper_full:
+        num_norm = re.sub(r"\b(50|100|150)\b", "", num_norm)
 
     det_val = float(fallback_value) if fallback_value and float(fallback_value) > 0 else 0.0
     dec_match = re.search(r"(?:₹|RS\.?)\s*(\d+)(?:[.,](\d{1,2}))?", num_norm)
-    if "YEAR" in upper_full:
-        num_norm = re.sub(r"\b(50|100|150)\b", "", num_norm)
-    paise_int = re.search(r"\b(75\s*00|50\s*00|25\s*00|20\s*00|15\s*00|10\s*00|5\s*00|4\s*00|3\s*00|2\s*00|1\s*00|50|25|20|15)\b", num_norm)
+    paise_int = re.search(r"\b(100\s*00|75\s*00|50\s*00|25\s*00|20\s*00|15\s*00|10\s*00|5\s*00|4\s*00|3\s*00|2\s*00|1\s*00|50|25|20|15)\b", num_norm)
     small_int = re.search(r"\b([2-9]|[1-4]\d)\b", num_norm)
 
     if det_val == 0.0:
@@ -266,7 +276,6 @@ def analyze_stamp_ocr(bgr_img, fallback_country="", fallback_value=0.0, scan_mod
             v = int(small_int.group(1))
             det_val = round(v / 100.0, 2) if v in {15, 20, 25, 50} else float(v)
 
-    # Corner denomination boost when dark background hid 500 / 1000 / 2000 on full scan
     if det_val == 0.0 and uh > 60 and uw > 60:
         corners = np.vstack([
             upright_orig[:int(uh * 0.32), int(uw * 0.58):uw],
@@ -274,7 +283,7 @@ def analyze_stamp_ocr(bgr_img, fallback_country="", fallback_value=0.0, scan_mod
         ])
         c_txt = " ".join(t.upper() for t, _ in _extract_neural_lines(_enhance_strip(corners, 2.2), 0.35))
         c_norm = re.sub(r"(?<=\d)[OQ]", "0", c_txt)
-        c_paise = re.search(r"\b(75\s*00|50\s*00|25\s*00|20\s*00|15\s*00|10\s*00|5\s*00|4\s*00|3\s*00|2\s*00|1\s*00|50|25|20|15)\b", c_norm)
+        c_paise = re.search(r"\b(100\s*00|75\s*00|50\s*00|25\s*00|20\s*00|15\s*00|10\s*00|5\s*00|4\s*00|3\s*00|2\s*00|1\s*00|50|25|20|15)\b", c_norm)
         if c_paise:
             det_val = round(int(re.sub(r"\s+", "", c_paise.group(1))) / 100.0, 2)
 
@@ -283,7 +292,6 @@ def analyze_stamp_ocr(bgr_img, fallback_country="", fallback_value=0.0, scan_mod
     if det_country == "Unknown" and (paise_int or det_val > 0 or "₹" in upper_full or "POSTAG" in upper_full or "BENGALURU" in upper_full):
         det_country = "India"
 
-    # 3. Issue Year (Check lines_0 + upright + all 4 vertical side margins, clamped to 1947..2027)
     yr_source = upper_full + " " + " ".join(t.upper() for t, _ in lines_0)
     yr_norm = re.sub(r"(?<=\d)[OQ](?=\d)", "0", yr_source)
     yr_norm = re.sub(r"(?<=\d)[IL](?=\d)", "1", yr_norm)
@@ -309,14 +317,14 @@ def analyze_stamp_ocr(bgr_img, fallback_country="", fallback_value=0.0, scan_mod
     postmark_office = "Bengaluru 560 001" if ("BENGALURU" in upper_full or "560 001" in upper_full or "560001" in upper_full) else None
     detected_cancel = (("Cancelled with First Day Postmark" if (date_match or postmark_office or paise_int) else "Blank / No Stamp Attached") if detected_item_type else None)
 
-    # 4. Title Extraction
     candidates = []
     seen_phrases = []
     for raw_t, conf in lines:
         p0 = _dynamic_normalize_phrase(raw_t, upper_full)
-        if p0 and sum(c.isalpha() for c in p0) >= 5 and conf >= 0.45:
-            w0 = p0.split()
-            h0 = sum(1 for w in w0 if w.strip("'").upper() in DICT_WORDS)
+        alpha_0 = sum(c.isalpha() for c in p0)
+        w0 = p0.split()
+        h0 = sum(1 for w in w0 if w.strip("'").upper() in DICT_WORDS)
+        if p0 and conf >= 0.45 and (alpha_0 >= 5 or (alpha_0 >= 3 and h0 >= 1)):
             if len(w0) == 1 and h0 == 0 and len(w0[0]) <= 6:
                 continue
             if p0 not in seen_phrases:
@@ -325,9 +333,9 @@ def analyze_stamp_ocr(bgr_img, fallback_country="", fallback_value=0.0, scan_mod
     for raw_t, conf in sorted(lines, key=lambda x: x[1], reverse=True):
         phrase = _dynamic_normalize_phrase(raw_t, upper_full)
         alpha_len = sum(c.isalpha() for c in phrase)
-        if alpha_len >= 5 and conf >= 0.45:
-            words = phrase.split()
-            dict_hits = sum(1 for w in words if w.strip("'").upper() in DICT_WORDS)
+        words = phrase.split()
+        dict_hits = sum(1 for w in words if w.strip("'").upper() in DICT_WORDS)
+        if conf >= 0.45 and (alpha_len >= 5 or (alpha_len >= 3 and dict_hits >= 1)):
             if len(words) == 1 and dict_hits == 0 and len(words[0]) <= 6:
                 continue
             tagline_penalty = -35 if phrase.lower().startswith("in pursuit") else 0
@@ -367,13 +375,21 @@ def analyze_stamp_ocr(bgr_img, fallback_country="", fallback_value=0.0, scan_mod
 
 def apply_page_context(page_records: list) -> list:
     known_countries = [r["country"] for r in page_records if r.get("country") and r["country"] != "Unknown"]
-    if not known_countries:
-        return page_records
-    dominant_country, count = Counter(known_countries).most_common(1)[0]
-    if count >= 2:
-        for r in page_records:
-            if r.get("country") == "Unknown":
-                r["country"] = dominant_country
-                if r.get("title", "").startswith("Commemorative Stamp"):
-                    r["title"] = r["title"].replace("Commemorative Stamp", f"{dominant_country} Commemorative Stamp", 1)
+    if known_countries:
+        dominant_country, count = Counter(known_countries).most_common(1)[0]
+        if count >= 2:
+            for r in page_records:
+                if r.get("country") == "Unknown":
+                    r["country"] = dominant_country
+                    if r.get("title", "").startswith("Commemorative Stamp"):
+                        r["title"] = r["title"].replace("Commemorative Stamp", f"{dominant_country} Commemorative Stamp", 1)
+
+    known_years = [r["year"] for r in page_records if r.get("year")]
+    if known_years:
+        dom_year, y_count = Counter(known_years).most_common(1)[0]
+        if y_count >= 3:
+            for r in page_records:
+                if not r.get("year"):
+                    r["year"] = dom_year
+
     return page_records
