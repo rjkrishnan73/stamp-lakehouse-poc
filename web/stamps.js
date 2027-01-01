@@ -1,3 +1,76 @@
+let CURRENT_USER = null;
+
+function applyRoleUI(user) {
+  CURRENT_USER = user;
+  document.getElementById('loginOverlay').classList.add('hidden');
+  document.getElementById('appShell').classList.remove('hidden');
+  document.getElementById('userGreeting').textContent = `Signed in as ${user.display_name} (${user.username})`;
+  const badge = document.getElementById('userRoleBadge');
+  badge.textContent = user.role === 'admin' ? 'Admin' : 'Read-Only Viewer';
+  badge.className = 'role-pill ' + (user.role === 'admin' ? 'role-admin' : 'role-viewer');
+
+  document.querySelectorAll('.admin-only').forEach(el => {
+    if (user.role === 'admin') {
+      el.classList.remove('hidden');
+    } else {
+      el.classList.add('hidden');
+    }
+  });
+}
+
+async function checkSession() {
+  try {
+    const res = await fetch('/stamp-api/me', { cache: 'no-store' });
+    if (res.ok) {
+      const data = await res.json();
+      if (data.authenticated && data.user) {
+        applyRoleUI(data.user);
+        loadStats();
+        loadAllStamps();
+        if (data.user.role === 'admin') pollJobStatus();
+        return;
+      }
+    }
+  } catch (e) {}
+  document.getElementById('loginOverlay').classList.remove('hidden');
+  document.getElementById('appShell').classList.add('hidden');
+}
+
+async function submitLogin() {
+  const username = document.getElementById('loginUser').value.trim();
+  const password = document.getElementById('loginPass').value;
+  const errBox = document.getElementById('loginError');
+  errBox.style.display = 'none';
+  if (!username || !password) {
+    errBox.textContent = 'Please enter both username and password.';
+    errBox.style.display = 'block';
+    return;
+  }
+  const res = await fetch('/stamp-api/login', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ username, password }),
+  });
+  const data = await res.json();
+  if (!res.ok) {
+    errBox.textContent = data.error || 'Invalid credentials.';
+    errBox.style.display = 'block';
+    return;
+  }
+  document.getElementById('loginPass').value = '';
+  applyRoleUI(data.user);
+  loadStats();
+  loadAllStamps();
+  if (data.user.role === 'admin') pollJobStatus();
+}
+
+async function logoutUser() {
+  await fetch('/stamp-api/logout', { method: 'POST' });
+  CURRENT_USER = null;
+  document.getElementById('appShell').classList.add('hidden');
+  document.getElementById('loginOverlay').classList.remove('hidden');
+}
+
 async function loadStats() {
   const res = await fetch('/stamp-api/stats', { cache: 'no-store' });
   const data = await res.json();
@@ -102,7 +175,7 @@ async function uploadPhoto() {
 }
 
 window.addEventListener('DOMContentLoaded', () => {
-  pollJobStatus();
+  checkSession();
 });
 
 function renderUploadedPreview(items) {
@@ -144,9 +217,11 @@ async function loadAllStamps() {
     document.getElementById('allStampsList').innerHTML = "<p>No stamps loaded yet.</p>";
     return;
   }
+  const isAdmin = CURRENT_USER && CURRENT_USER.role === 'admin';
+  const actionTh = isAdmin ? '<th>Actions</th>' : '';
   document.getElementById('allStampsList').innerHTML = `<table>
-    <thead><tr><th>#</th><th>Photo</th><th>Country (OCR)</th><th>Title (OCR)</th><th>Year</th><th>Album &amp; Page</th><th>Value (₹)</th><th>Actions</th></tr></thead>
-    <tbody>${rows.map(r => `<tr>
+    <thead><tr><th>#</th><th>Photo</th><th>Country</th><th>Title</th><th>Year</th><th>Album &amp; Page</th><th>Value (₹)</th>${actionTh}</tr></thead>
+    <tbody>${rows.map(r => isAdmin ? `<tr>
       <td>#${r.copy_id}</td>
       <td><img class="thumb" src="${r.image_path || ''}"></td>
       <td><input id="c_${r.copy_id}" value="${r.country_name}" style="width:95px;"></td>
@@ -159,6 +234,14 @@ async function loadAllStamps() {
         <button class="btn-sm" style="background:#475569;" title="Rotate 90° Clockwise" onclick="rotateRow(${r.copy_id})">↻</button>
         <button class="btn-sm btn-del" onclick="deleteRow(${r.copy_id})">Del</button>
       </td>
+    </tr>` : `<tr>
+      <td>#${r.copy_id}</td>
+      <td><img class="thumb" src="${r.image_path || ''}"></td>
+      <td><strong>${r.country_name}</strong></td>
+      <td>${r.title}<br><small style="color:#64748b;">${r.item_type || 'Single Stamp'}</small></td>
+      <td>${r.issue_year || '—'}</td>
+      <td>${r.album_name}<br>Pg ${r.page_number} (${r.row_slot})${r.source_filename ? `<br><small style="color:#64748b;font-size:11px;">📄 ${r.source_filename}</small>` : ""}</td>
+      <td><strong>₹${Number(r.value_inr).toFixed(2)}</strong></td>
     </tr>`).join('')}</tbody></table>`;
 }
 
@@ -194,8 +277,7 @@ function renderMatches(heading, rows) {
     </tr>`).join('')}</tbody></table>`;
 }
 
-loadStats();
-loadAllStamps();
+
 
 async function bulkApply() {
   const c = document.getElementById('bulkCountry').value;
