@@ -187,6 +187,16 @@ def detect_and_analyze_page_ai(bgr_img, fallback_country="", fallback_value=0.0,
         crop_img = bgr_img[py1:py2, px1:px2]
         coords_str = f"x:{px1},y:{py1},w:{px2-px1},h:{py2-py1}"
         meta = _normalize_parsed_item(det, fallback_country, fallback_value, scan_mode)
+        # Re-read high-resolution crop only if full-page scan missed tiny/rotated micro-text
+        if "Commemorative Stamp" in meta["title"] and len(detections) > 1:
+            hi_res = detect_and_analyze_page_ai(crop_img, fallback_country, fallback_value, scan_mode)
+            if hi_res and "Commemorative Stamp" not in hi_res[0][2]["title"]:
+                meta["title"] = hi_res[0][2]["title"]
+                if not meta["year"] and hi_res[0][2]["year"]:
+                    meta["year"] = hi_res[0][2]["year"]
+                if meta["value"] == 0.0 and hi_res[0][2]["value"] > 0:
+                    meta["value"] = hi_res[0][2]["value"]
+                    meta["denom"] = hi_res[0][2]["denom"]
         outputs.append((crop_img, coords_str, meta))
 
     row_band = max(1, int(h_img * 0.09))
