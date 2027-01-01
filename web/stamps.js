@@ -1,0 +1,171 @@
+async function loadStats() {
+  const res = await fetch('/stamp-api/stats', { cache: 'no-store' });
+  const data = await res.json();
+  let dupHtml = data.duplicate_groups.length === 0
+    ? "<p>No duplicate scans in DB.</p>"
+    : "<ul>" + data.duplicate_groups.map(d =>
+        `<li><img class="thumb" src="${d.sample_image}" style="vertical-align:middle;margin-right:8px;">
+         <strong>${d.title} (${d.country})</strong> — Fed <b>${d.total_fed}</b> times (<b>${d.duplicates} duplicate(s)</b>) at: ${d.locations}</li>`
+      ).join('') + "</ul>";
+  document.getElementById('statsCard').innerHTML = `
+    <h3>Total Stock Value: ₹${Number(data.valuation.total_value_inr).toLocaleString('en-IN')} (${data.valuation.total_items} items)</h3>
+    <strong>Duplicate Images in Stock:</strong> ${dupHtml}`;
+}
+
+async function uploadPhoto() {
+  const fileInput = document.getElementById('photoFile');
+  if (!fileInput.files.length) return alert("Pick a photo first!");
+  const fd = new FormData();
+  fd.append('photo', fileInput.files.item(0));
+  fd.append('album_name', document.getElementById('album').value);
+  fd.append('page_number', document.getElementById('page').value);
+  fd.append('country_name', document.getElementById('country').value);
+  fd.append('title', document.getElementById('title').value);
+  fd.append('item_type', document.getElementById('itemType').value);
+  fd.append('cancellation_status', document.getElementById('cancelStatus').value);
+  fd.append('gum_condition', document.getElementById('gumCond').value);
+  fd.append('value_inr', document.getElementById('valInr').value);
+  fd.append('themes', document.getElementById('themes').value);
+  fd.append('scan_mode', document.getElementById('autoCrop').value);
+  fd.append('skip_duplicates', document.getElementById('skipDups').checked ? 'true' : 'false');
+
+  document.getElementById('uploadResult').innerHTML = "<p>Running OpenCV Crop + 4-Corner Tesseract OCR...</p>";
+  const res = await fetch('/stamp-api/upload', { method: 'POST', body: fd });
+  const data = await res.json();
+  if (!res.ok) return alert(data.error || "Upload failed");
+
+  document.getElementById('uploadResult').innerHTML = `<p><strong>${data.message}</strong></p>` +
+    data.items.map(it => `
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
+        <img class="thumb" src="${it.crop_image}">
+        <div><strong>${it.country}</strong> — ${it.title} | Value: <b>₹${it.value_inr}</b>
+          ${it.is_duplicate ? `<span class="badge dup">${it.skipped ? 'SKIPPED DUPLICATE' : 'DUPLICATE SAVED'} (${it.previous_copies_found} prior)</span>` : `<span class="badge ok">SAVED (#${it.copy_id})</span>`}
+        </div>
+      </div>`).join('');
+  loadStats();
+  loadAllStamps();
+}
+
+async function saveRow(copyId) {
+  const country = document.getElementById(`c_${copyId}`).value;
+  const title = document.getElementById(`t_${copyId}`).value;
+  const val = document.getElementById(`v_${copyId}`).value;
+  await fetch(`/stamp-api/update/${copyId}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ country_name: country, title: title, value_inr: val })
+  });
+  loadStats();
+  alert(`Saved Copy #${copyId}`);
+}
+
+async function deleteRow(copyId) {
+  if (!confirm(`Delete Copy #${copyId}?`)) return;
+  await fetch(`/stamp-api/delete/${copyId}`, { method: 'DELETE' });
+  loadStats();
+  loadAllStamps();
+}
+
+async function loadAllStamps() {
+  const res = await fetch('/stamp-api/all', { cache: 'no-store' });
+  const rows = await res.json();
+  if (!rows.length) {
+    document.getElementById('allStampsList').innerHTML = "<p>No stamps loaded yet.</p>";
+    return;
+  }
+  document.getElementById('allStampsList').innerHTML = `<table>
+    <thead><tr><th>#</th><th>Photo</th><th>Country (OCR)</th><th>Title (OCR)</th><th>Album &amp; Page</th><th>Value (₹)</th><th>Actions</th></tr></thead>
+    <tbody>${rows.map(r => `<tr>
+      <td>#${r.copy_id}</td>
+      <td><img class="thumb" src="${r.image_path || ''}"></td>
+      <td><input id="c_${r.copy_id}" value="${r.country_name}" style="width:100px;"></td>
+      <td><input id="t_${r.copy_id}" value="${r.title}" style="width:240px;"></td>
+      <td>${r.album_name}<br>Pg ${r.page_number} (${r.row_slot})</td>
+      <td><input type="number" id="v_${r.copy_id}" value="${r.value_inr}" style="width:75px;"></td>
+      <td>
+        <button class="btn-sm" onclick="saveRow(${r.copy_id})">Save</button>
+        <button class="btn-sm btn-del" onclick="deleteRow(${r.copy_id})">Del</button>
+      </td>
+    </tr>`).join('')}</tbody></table>`;
+}
+
+async function searchByTheme() {
+  const q = document.getElementById('searchTheme').value;
+  const res = await fetch('/stamp-api/search?theme=' + encodeURIComponent(q));
+  const data = await res.json();
+  const summary = data.country_breakdown.map(c => `${c.count} from ${c.country}`).join(', ');
+  renderMatches(`Found <strong>${data.total_matched}</strong> "${data.query_theme}" item(s)` + (summary ? ` (${summary})` : ''), data.items);
+}
+
+async function searchByImage() {
+  const f = document.getElementById('queryPhoto');
+  if (!f.files.length) return alert("Select a query photo first!");
+  const fd = new FormData();
+  fd.append('photo', f.files.item(0));
+  const res = await fetch('/stamp-api/image-search', { method: 'POST', body: fd });
+  const data = await res.json();
+  const summary = data.country_breakdown.map(c => `${c.count} from ${c.country}`).join(', ');
+  renderMatches(`Visual Match Found <strong>${data.total_matched}</strong> item(s)` + (summary ? ` (${summary})` : ''), data.matches);
+}
+
+function renderMatches(heading, rows) {
+  if (!rows || !rows.length) { document.getElementById('searchResults').innerHTML = `<p>${heading}</p>`; return; }
+  document.getElementById('searchResults').innerHTML = `<p>${heading}</p><table>
+    <thead><tr><th>Photo</th><th>Country</th><th>Title &amp; Type</th><th>Status</th><th>Album &amp; Page</th></tr></thead>
+    <tbody>${rows.map(r => `<tr>
+      <td><img class="thumb" src="${r.image_path || ''}"></td>
+      <td>${r.country_name}</td>
+      <td>${r.title}<br><small>${r.item_type}</small></td>
+      <td>${r.cancellation_status}</td>
+      <td><strong>${r.album_name}</strong><br>Page ${r.page_number} (${r.row_slot})</td>
+    </tr>`).join('')}</tbody></table>`;
+}
+
+loadStats();
+loadAllStamps();
+
+async function bulkApply() {
+  const c = document.getElementById('bulkCountry').value;
+  const v = document.getElementById('bulkVal').value;
+  await fetch('/stamp-api/bulk-update', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ country_name: c, value_inr: v })
+  });
+  loadStats();
+  loadAllStamps();
+}
+
+// Click-to-zoom lightbox modal for inspecting stamp photos full-size
+document.addEventListener('click', (e) => {
+  if (e.target && e.target.classList.contains('thumb') && e.target.src) {
+    let modal = document.getElementById('stampZoomModal');
+    if (!modal) {
+      modal = document.createElement('div');
+      modal.id = 'stampZoomModal';
+      modal.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,0.85);display:flex;align-items:center;justify-content:center;z-index:9999;cursor:zoom-out;';
+      modal.innerHTML = '<img id="stampZoomImg" style="max-width:90vw;max-height:88vh;border-radius:8px;box-shadow:0 20px 50px rgba(0,0,0,0.7);border:2px solid #fff;">';
+      modal.onclick = () => { modal.style.display = 'none'; };
+      document.body.appendChild(modal);
+    }
+    document.getElementById('stampZoomImg').src = e.target.src;
+    modal.style.display = 'flex';
+  }
+});
+
+async function bulkApply() {
+  const country = document.getElementById('bulkCountry')?.value.trim() || '';
+  const val = document.getElementById('bulkVal')?.value.trim() || '';
+  if (!country && !val) return alert('Enter a Country or Value ₹ to apply to all rows.');
+  if (!confirm('Apply these values to ALL stamps in the database?')) return;
+  const payload = {};
+  if (country) payload.country_name = country;
+  if (val !== '') payload.value_inr = parseFloat(val);
+  await fetch('/stamp-api/bulk-update', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload)
+  });
+  loadStats();
+  loadAllStamps();
+}

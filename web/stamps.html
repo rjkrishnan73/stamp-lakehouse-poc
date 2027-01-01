@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Philately Collection Manager (Auto-OCR)</title>
+  <style>
+    body { font-family: sans-serif; max-width: 960px; margin: 20px auto; padding: 0 12px; background: #f8fafc; }
+    .card { background: white; padding: 16px; border-radius: 8px; box-shadow: 0 1px 4px rgba(0,0,0,0.1); margin-bottom: 18px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
+    input, select, button { width: 100%; padding: 8px; margin-top: 4px; box-sizing: border-box; border: 1px solid #cbd5e1; border-radius: 5px; }
+    button { background: #2563eb; color: white; font-weight: bold; border: none; cursor: pointer; margin-top: 10px; }
+    .btn-sm { padding: 5px 8px; font-size: 12px; margin-top: 2px; width: auto; }
+    .btn-del { background: #dc2626; }
+    .badge { display: inline-block; padding: 3px 8px; border-radius: 4px; font-size: 12px; font-weight: bold; }
+    .dup { background: #fee2e2; color: #b91c1c; }
+    .ok { background: #dcfce7; color: #15803d; }
+    img.thumb { width: 65px; height: 65px; object-fit: cover; border-radius: 4px; border: 1px solid #ddd; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13px; }
+    th, td { border: 1px solid #e2e8f0; padding: 8px; text-align: left; }
+    th { background: #f1f5f9; }
+  </style>
+</head>
+<body>
+  <h2>Stamp Collection Manager (Auto-OCR Country &amp; Value)</h2>
+  <div class="card" id="statsCard">Loading stock valuation...</div>
+
+  <div class="card">
+    <h3>1. Feed Album Page / Stamp / FDC / MS / Brochure</h3>
+    <div class="grid">
+      <div><label>Album Name</label><input id="album" value="India Commemoratives Vol 1"></div>
+      <div><label>Page Number</label><input type="number" id="page" value="1"></div>
+      <div><label>Fallback Country (blank = Auto-OCR)</label><input id="country" placeholder="Auto-detect from stamp"></div>
+      <div><label>Fallback Value ₹ (0 = Auto-OCR)</label><input type="number" id="valInr" value="0"></div>
+      <div><label>Title Override (blank = Auto-OCR)</label><input id="title" placeholder="Auto-read from stamp text"></div>
+      <div>
+        <label>Item Type</label>
+        <select id="itemType" onchange="if(this.value.includes('FDC')) document.getElementById('autoCrop').value='fdc_page';">
+          <option>Single Stamp</option>
+          <option>First Day Cover (FDC)</option>
+          <option>Miniature Sheet (MS)</option>
+          <option>Brochure / Information Sheet</option>
+        </select>
+      </div>
+      <div>
+        <label>Cancellation Status</label>
+        <select id="cancelStatus">
+          <option>Uncancelled / Mint</option>
+          <option>Cancelled with First Day Postmark</option>
+          <option>Cancelled with Regular Postmark</option>
+          <option>Blank / No Stamp Attached</option>
+        </select>
+      </div>
+      <div>
+        <label>Gum Condition</label>
+        <select id="gumCond">
+          <option>MNH (Mint Never Hinged)</option>
+          <option>MH (Mint Hinged)</option>
+          <option>Not Applicable</option>
+        </select>
+      </div>
+      <div><label>Themes (comma-separated)</label><input id="themes" placeholder="Buddha, Gandhi, Rose"></div>
+      <div>
+        <label>Scan Mode</label>
+        <select id="autoCrop">
+          <option value="stamp_page" selected>Stamp Album Page (Auto-Crop Stamps)</option><option value="fdc_page">FDC Album Page (Auto-Split Envelopes)</option>
+          <option value="single">Single Item Photo</option>
+        </select>
+      </div>
+    </div>
+    <div style="margin-top:10px; display:flex; align-items:center; gap:8px;">
+      <input type="checkbox" id="skipDups" style="width:auto;" checked>
+      <label for="skipDups"><strong>Skip saving duplicates</strong> (detect &amp; alert without adding duplicate rows)</label>
+    </div>
+    <div style="margin-top:10px;"><label>Photo:</label><input type="file" id="photoFile" accept="image/*"></div>
+    <button onclick="uploadPhoto()">Upload, Auto-OCR &amp; Process into MySQL</button>
+    <div id="uploadResult" style="margin-top:12px;"></div>
+  </div>
+
+  <div class="card">
+    <h3>2. Search by Theme / OCR Text or Reverse Image</h3>
+    <div class="grid">
+      <div>
+        <input id="searchTheme" placeholder="Type subject or text (e.g., Buddha, Gandhi)...">
+        <button onclick="searchByTheme()">Search Theme &amp; Country Breakdown</button>
+      </div>
+      <div>
+        <input type="file" id="queryPhoto" accept="image/*">
+        <button onclick="searchByImage()" style="background:#0f766e;">Search Using Photo</button>
+      </div>
+    </div>
+    <div id="searchResults" style="margin-top:14px;"></div>
+  </div>
+
+  <div class="card">
+    <h3>3. All Individual Stamps Loaded</h3><div style="display:flex;gap:8px;margin-bottom:10px;"><input id="bulkCountry" placeholder="Set All Country (e.g. India)" style="width:180px;"><input type="number" id="bulkVal" placeholder="Set All Value ₹ (e.g. 5)" style="width:170px;"><button class="btn-sm" onclick="bulkApply()">Apply to All Rows</button></div><h3 style="display:none"> (Inline Edit Country, Title &amp; Value)</h3>
+    <div id="allStampsList">Loading inventory...</div>
+  </div>
+
+  <script src="/stamps.js"></script>
+</body>
+</html>

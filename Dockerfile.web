@@ -1,0 +1,33 @@
+FROM python:3.11-slim
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    nginx \
+    wamerican \
+    libgl1 \
+    libglib2.0-0 \
+    && rm -rf /var/lib/apt/lists/*
+
+RUN pip install --no-cache-dir --index-url https://download.pytorch.org/whl/cpu torch torchvision && \
+    pip install --no-cache-dir --only-binary=:all: \
+    flask \
+    gunicorn \
+    mysql-connector-python \
+    opencv-python-headless \
+    ultralytics \
+    "transformers==4.49.0" \
+    "tokenizers==0.21.4" \
+    "huggingface-hub==0.36.2" \
+    "sentence-transformers==3.4.1" \
+    rapidocr-onnxruntime \
+    timm \
+    einops \
+    rapidfuzz \
+    pillow \
+    boto3
+
+COPY web/ /usr/share/nginx/html/
+COPY nginx.conf /etc/nginx/conf.d/default.conf
+COPY api/ /app/
+WORKDIR /app
+
+CMD ["sh", "-c", "nginx && gunicorn --bind [::]:5000 --workers 1 --timeout 300 stamp_service:app"]

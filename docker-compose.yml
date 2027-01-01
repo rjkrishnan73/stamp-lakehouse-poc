@@ -1,0 +1,66 @@
+services:
+  minio:
+    image: cgr.dev/chainguard/minio:latest
+    container_name: stamp-minio
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    environment:
+      MINIO_ROOT_USER: admin
+      MINIO_ROOT_PASSWORD: password123
+    command: server /data --console-address ":9001"
+    volumes:
+      - ./minio_data:/data
+
+  mariadb:
+    image: mariadb:11
+    container_name: stamp-mariadb
+    ports:
+      - "3307:3306"
+    environment:
+      MARIADB_ROOT_PASSWORD: RootPass123!
+      MARIADB_DATABASE: stamp_collection_db
+    volumes:
+      - ./db/stamp_collection_db.sql:/docker-entrypoint-initdb.d/01_schema.sql
+      - ./mariadb_data:/var/lib/mysql
+
+  stamp-web:
+    build:
+      context: .
+      dockerfile: Dockerfile.web
+    container_name: stamp-web
+    ports:
+      - "8085:8080"
+    environment:
+      - DB_HOST=mariadb
+      - DB_USER=poc_user
+      - DB_PASS=PocPass123!
+      - DB_NAME=stamp_collection_db
+      - MINIO_ENDPOINT=http://minio:9000
+      - HF_HOME=/model_cache
+      - YOLO_CONFIG_DIR=/model_cache
+    volumes:
+      - ./model_cache:/model_cache
+    depends_on:
+      - minio
+      - mariadb
+
+  stamp-spark:
+    build: .
+    container_name: stamp-spark
+    ports:
+      - "8888:8888"
+      - "4040:4040"
+    environment:
+      - JUPYTER_TOKEN=bigdata
+      - PYTHONPATH=/home/jovyan/src
+      - HF_HOME=/model_cache
+      - YOLO_CONFIG_DIR=/model_cache
+    volumes:
+      - ./notebooks:/home/jovyan/work
+      - ./src:/home/jovyan/src
+      - ./tests:/home/jovyan/tests
+      - ./model_cache:/model_cache
+    depends_on:
+      - minio
+      - mariadb
