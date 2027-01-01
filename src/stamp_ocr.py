@@ -35,7 +35,7 @@ if os.path.exists("/usr/share/dict/words"):
                     DICT_LIST_5PLUS.append(w)
 
 DICT_WORDS.update({
-    "CHAMPARAN", "SATYAGRAHA", "ADIKAVI", "NANNAYA", "BHISHAM", "SAHNI", "NILGIRI",
+    "CHAMPARAN", "SATYAGRAHA", "ADIKAVI", "NANNAYA", "BHISHAM", "SAHNI", "SACHIN", "TENDULKAR", "ACHARYA", "GYANSAGAR", "CUSTOMS", "NILGIRI",
     "WOOD", "PIGEON", "VULNERABLE", "BIRDS", "TRAM", "BUS", "FORD", "AUSTIN",
     "DOUBLE", "DECKER", "BOUTCHA", "PALANQUIN", "COFFEE", "LITTI", "CHOKHA",
     "CHHOLE", "BHATURE", "TIRUPATI", "LADDOO", "MOTICHUR", "SANDESH", "DAL", "BATI",
@@ -131,10 +131,15 @@ def _dynamic_normalize_phrase(raw_text, upper_context=""):
             continue
         if re.match(r"^[A-Z]{0,6}(?:INDIA|NDIA|INDLA|TNDIA|INOIA|DDIA|INDA)$", core.upper()):
             continue
-        if len(core) >= 8 and core.upper() not in DICT_WORDS:
+        if len(core) >= 9 and core.upper() not in DICT_WORDS:
             parts = [p for p in _split_joined_words(core) if len(p) >= 2]
+            dict_parts = sum(1 for p in parts if p.upper() in DICT_WORDS)
             avg_len = (sum(len(p) for p in parts) / len(parts)) if parts else 0
-            raw_tokens.extend(parts if avg_len >= 3.8 else [tok])
+            # Only accept split if >=2 dictionary words were found AND (len > 14 or every chunk is a dictionary word)
+            if dict_parts >= 2 and avg_len >= 3.8 and (len(core) > 14 or dict_parts == len(parts)):
+                raw_tokens.extend(parts)
+            else:
+                raw_tokens.append(tok)
         else:
             raw_tokens.append(tok)
 
@@ -252,7 +257,7 @@ def analyze_stamp_ocr(bgr_img, fallback_country="", fallback_value=0.0, scan_mod
                     break
 
     denom_txt = re.sub(r"\b\d{2,3}\s*(?:YEARS?|BIRTH|ANNIVERSARY)\b", "", upper_full)
-    denom_txt = re.sub(r"\b(?:19|20)\d{2}\b", "", denom_txt)
+    denom_txt = re.sub(r"\b(?:19\d{2}|200[1-9]|20[1-2]\d)\b", "", denom_txt)
     num_norm = re.sub(r"(?<=\d)[OQ](?=\d)", "0", denom_txt)
     num_norm = re.sub(r"(?<=\d)[OQ]\b", "0", num_norm)
     num_norm = re.sub(r"\bS(?=00\b)", "5", num_norm)
@@ -292,7 +297,7 @@ def analyze_stamp_ocr(bgr_img, fallback_country="", fallback_value=0.0, scan_mod
     if det_country == "Unknown" and (paise_int or det_val > 0 or "₹" in upper_full or "POSTAG" in upper_full or "BENGALURU" in upper_full):
         det_country = "India"
 
-    yr_source = upper_full + " " + " ".join(t.upper() for t, _ in lines_0)
+    yr_source = re.sub(r"\b20\s*(?:0|D|U|TH)+\s*TEST\b", "200TH TEST", upper_full + " " + " ".join(t.upper() for t, _ in lines_0))
     yr_norm = re.sub(r"(?<=\d)[OQ](?=\d)", "0", yr_source)
     yr_norm = re.sub(r"(?<=\d)[IL](?=\d)", "1", yr_norm)
     date_match = re.search(r"\b(\d{2})[./-](\d{2})[./-](19[4-9]\d|20[0-1]\d|202[0-7])\b", yr_norm)
