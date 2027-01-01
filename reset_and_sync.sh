@@ -9,6 +9,7 @@ cp "$PROJECT_DIR/src/stamp_crop.py" "$PROJECT_DIR/api/stamp_crop.py"
 cp "$PROJECT_DIR/src/stamp_ocr.py" "$PROJECT_DIR/api/stamp_ocr.py"
 docker cp "$PROJECT_DIR/src/stamp_crop.py" stamp-web:/app/stamp_crop.py
 docker cp "$PROJECT_DIR/src/stamp_ocr.py" stamp-web:/app/stamp_ocr.py
+docker cp "$PROJECT_DIR/api/stamp_helpers.py" stamp-web:/app/stamp_helpers.py
 docker cp "$PROJECT_DIR/api/stamp_upload.py" stamp-web:/app/stamp_upload.py
 docker cp "$PROJECT_DIR/api/stamp_catalog.py" stamp-web:/app/stamp_catalog.py
 docker cp "$PROJECT_DIR/api/stamp_queries.py" stamp-web:/app/stamp_queries.py

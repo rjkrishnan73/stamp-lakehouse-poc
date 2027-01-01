@@ -3,7 +3,7 @@ import boto3
 import mysql.connector
 from botocore.client import Config
 from stamp_crop import decode_mobile_image, compute_phash, detect_and_crop_items, get_or_create_id
-from stamp_ocr import analyze_stamp_ocr, apply_page_context
+from stamp_ocr import analyze_stamp_ocr, analyze_stamp_batch, apply_page_context
 
 def get_db():
     return mysql.connector.connect(
